@@ -216,3 +216,7 @@ A dedicated portrait reference has been generated: chestnut-brown wavy-haired ma
 
 ### Canonical hero portrait concept generated
 A dedicated portrait reference has been generated: chestnut-brown wavy-haired mage, purple-and-gold cloak, compass/star insignia, glowing violet-blue orb, and magical academy at sunset. This is the current canonical visual direction for the hero, subject to future user review; it is a concept illustration, not yet a set of separated customization layers.
+
+
+### Hero concept reference — generated
+The dedicated hero portrait establishes the canonical brown-haired mage, purple-and-gold cloak, compass insignia, and violet-blue magic orb. Use it as the identity reference for future portraits and customization variants; do not treat it as separated or production-exported character layers.
