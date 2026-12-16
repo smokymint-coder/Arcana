@@ -226,8 +226,20 @@ private fun Arcana(context: Context) {
                         if (addKind == "habit") {
                             Text(tr("Повторение","Repeat"), color = TextMuted, fontSize = 12.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                listOf("Daily","Weekdays","Weekly").forEach { value ->
-                                    FilterChip(selected = draftRecurrence == value, onClick = { draftRecurrence = value }, label = { Text(tr(when(value){"Daily"->"Ежедневно";"Weekdays"->"Будни";else->"Еженедельно"},value)) })
+                                listOf("Daily","Weekdays","Weekly","Custom").forEach { value ->
+                                    FilterChip(selected = if (value == "Custom") draftRecurrence.startsWith("Custom:") else draftRecurrence == value, onClick = { draftRecurrence = if (value == "Custom") "Custom:1,2,3,4,5" else value }, label = { Text(tr(when(value){"Daily"->"Ежедневно";"Weekdays"->"Будни";"Weekly"->"Еженедельно";else->"Свои дни"},when(value){"Custom"->"Custom days";"Weekdays"->"Weekdays";"Daily"->"Daily";else->"Weekly"})) })
+                                }
+                            }
+                            if (draftRecurrence.startsWith("Custom:")) {
+                                val selectedDays = draftRecurrence.removePrefix("Custom:").split(",").mapNotNull { it.toIntOrNull() }.toSet()
+                                val dayNames = listOf("Пн" to "M","Вт" to "Tu","Ср" to "W","Чт" to "Th","Пт" to "F","Сб" to "Sa","Вс" to "Su")
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    dayNames.forEachIndexed { index, names ->
+                                        FilterChip(selected = index + 1 in selectedDays, onClick = {
+                                            val next = if (index + 1 in selectedDays) selectedDays - (index + 1) else selectedDays + (index + 1)
+                                            draftRecurrence = "Custom:" + next.sorted().joinToString(",")
+                                        }, label = { Text(tr(names.first, names.second), fontSize = 9.sp) })
+                                    }
                                 }
                             }
                         }
@@ -351,7 +363,7 @@ private fun GoalSection(tr: (String,String)->String, goals: List<Goal>, onChange
             val dates = habitHistory[e.id].orEmpty()
             val streak = currentStreak(dates, e.recurrence)
             Row(Modifier.fillMaxWidth().padding(start = 44.dp, end = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("Серия: $streak дн. · ${when(e.recurrence){"Daily"->"ежедневно";"Weekdays"->"будни";"Weekly"->"еженедельно";else->"без повтора"}}","Streak: $streak days · ${e.recurrence}"), color = Violet, fontSize = 10.sp)
+                Text(tr("Серия: $streak дн. · ${when { e.recurrence == "Daily" -> "ежедневно"; e.recurrence == "Weekdays" -> "будни"; e.recurrence == "Weekly" -> "еженедельно"; e.recurrence.startsWith("Custom:") -> "по выбранным дням"; else -> "без повтора" }}","Streak: $streak days · ${e.recurrence}"), color = Violet, fontSize = 10.sp)
                 Text(tr("Выполнено: ${dates.size} дней","Completed: ${dates.size} days"), color = TextMuted, fontSize = 10.sp)
             }
         }
@@ -625,7 +637,12 @@ private fun currentStreak(dates: List<String>, recurrence: String = "Daily"): In
     if (day.toString() !in completed) day = day.minusDays(1)
     var streak = 0
     while (true) {
-        if (recurrence == "Weekdays" && day.dayOfWeek.value >= 6) {
+        val scheduled = when {
+            recurrence == "Weekdays" -> day.dayOfWeek.value <= 5
+            recurrence.startsWith("Custom:") -> recurrence.removePrefix("Custom:").split(",").mapNotNull { it.toIntOrNull() }.contains(day.dayOfWeek.value)
+            else -> true
+        }
+        if (!scheduled) {
             day = day.minusDays(1)
             continue
         }
