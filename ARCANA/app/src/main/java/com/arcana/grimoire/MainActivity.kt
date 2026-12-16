@@ -3,9 +3,13 @@ package com.arcana.grimoire
 import android.content.Context
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.app.Activity
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,6 +58,7 @@ private fun Arcana(context: Context) {
     val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
     var entries by remember { mutableStateOf(readEntries(p).map { entry -> if (entry.kind == "habit" && p.getString("habitDoneDate:${entry.id}", "") != todayKey) entry.copy(done = false) else entry }) }
     var goals by remember { mutableStateOf(readGoals(p)) }
+    var backupToRestore by remember { mutableStateOf<String?>(null) }
     var notes by remember { mutableStateOf(p.getString("notes", "") ?: "") }
     var addKind by remember { mutableStateOf("task") }
     var dialog by remember { mutableStateOf(false) }
@@ -76,6 +81,17 @@ private fun Arcana(context: Context) {
     fun playUiSound() { if (soundEffectsOn) sound.startTone(ToneGenerator.TONE_PROP_ACK, 90) }
     fun playRewardSound() { if (soundEffectsOn) sound.startTone(ToneGenerator.TONE_PROP_BEEP2, 150) }
     val tr: (String, String) -> String = { a, b -> if (ru) a else b }
+    val exportBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+        if (uri != null) runCatching {
+            context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(backupPreferences(p)) }
+        }
+    }
+    val importBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) runCatching {
+            val content = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+            if (!content.isNullOrBlank()) { JSONObject(content); backupToRestore = content }
+        }
+    }
     val level = xp / 100 + 1
     fun persist(list: List<Entry>) { p.edit().putString("entries", writeEntries(list)).apply() }
     fun award(amount: Int) { xp = (xp + amount).coerceAtLeast(0); p.edit().putInt("xp", xp).apply() }
@@ -139,10 +155,19 @@ private fun Arcana(context: Context) {
                     1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries, activityHistory = entries.associate { it.id to readCompletionDates(p, it.id) }, onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) }, onAdd = { editingEntry = null; addKind = "habit"; draft = ""; draftCategory = "Personal"; draftPriority = "Normal"; draftDueDate = ""; draftRecurrence = "Daily"; dialog = true }, onEdit = { editEntry(it) })
                     2 -> RpgEngineScreen(context, tr, "world", hero, level, xp, mana, manualSteps, worldMeters, quests = entries.filter { it.kind == "quest" }, onAddQuest = { addKind = "quest"; draft = ""; draftCategory = "Adventure"; draftPriority = "Normal"; draftDueDate = ""; draftRecurrence = "None"; dialog = true }, onQuestToggle = { e -> toggleEntry(e) }, onQuestRemove = { e -> removeEntry(e) }, onManaChange = { mana = it; p.edit().putInt("mana", it).apply() }, onXpReward = { award(it) })
                     3 -> RpgEngineScreen(context, tr, "character", hero, level, xp, mana, manualSteps, worldMeters, onManaChange = { mana = it; p.edit().putInt("mana", it).apply() }, onXpReward = { award(it) })
-                    else -> Sanctum(tr, mana, { mana = (mana + 10).coerceAtMost(100); p.edit().putInt("mana", mana).apply() }, soundEffectsOn, { soundEffectsOn = it; p.edit().putBoolean("soundEffectsOn", it).apply(); if (it) sound.startTone(ToneGenerator.TONE_PROP_ACK, 90) }, tr("Мастерская","Workshop"))
+                    else -> Sanctum(tr, mana, { mana = (mana + 10).coerceAtMost(100); p.edit().putInt("mana", mana).apply() }, soundEffectsOn, { soundEffectsOn = it; p.edit().putBoolean("soundEffectsOn", it).apply(); if (it) sound.startTone(ToneGenerator.TONE_PROP_ACK, 90) }, tr("Мастерская","Workshop"), onExportBackup = { exportBackup.launch("arcana-backup.json") }, onImportBackup = { importBackup.launch(arrayOf("application/json", "text/json", "text/plain")) })
                 }
             }
         }
+        if (backupToRestore != null) AlertDialog(
+            onDismissRequest = { backupToRestore = null }, containerColor = Panel,
+            title = { Text(tr("Восстановить резервную копию?","Restore backup?"), color = TextMain) },
+            text = { Text(tr("Текущие данные ARCANA будут заменены данными из выбранной копии.","Current ARCANA data will be replaced by the selected backup."), color = TextMuted) },
+            confirmButton = { TextButton(onClick = {
+                runCatching { restorePreferences(p, backupToRestore!!); backupToRestore = null; (context as? Activity)?.recreate() }
+            }) { Text(tr("Восстановить","Restore"), color = Gold) } },
+            dismissButton = { TextButton(onClick = { backupToRestore = null }) { Text(tr("Отмена","Cancel"), color = TextMuted) } }
+        )
         if (stepsDialog) {
             AlertDialog(
                 onDismissRequest = { stepsDialog = false },
@@ -451,7 +476,7 @@ private fun CalendarAndAnalytics(tr: (String,String)->String, entries: List<Entr
     }
 }
 
-@Composable private fun Sanctum(tr: (String,String)->String, mana: Int, onRestore: ()->Unit, soundEffectsOn: Boolean, onSoundEffectsChange: (Boolean)->Unit, workshop: String) {
+@Composable private fun Sanctum(tr: (String,String)->String, mana: Int, onRestore: ()->Unit, soundEffectsOn: Boolean, onSoundEffectsChange: (Boolean)->Unit, workshop: String, onExportBackup: ()->Unit, onImportBackup: ()->Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         item { Title(tr("САНКТУМ","SANCTUM"), tr("Башня мага","The mage's tower")) }
         item { CardBox {
@@ -469,6 +494,14 @@ private fun CalendarAndAnalytics(tr: (String,String)->String, entries: List<Entr
                 Switch(checked = soundEffectsOn, onCheckedChange = onSoundEffectsChange)
             }
             Text(tr("Фоновая музыка появится в следующем этапе. Её можно будет отключать отдельно.","Ambient music will be added in a later stage, with its own separate control."), color = TextMuted, fontSize = 11.sp)
+        } }
+        item { CardBox {
+            Text(tr("РЕЗЕРВНАЯ КОПИЯ","BACKUP & RESTORE"), color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text(tr("Сохрани данные ARCANA в JSON или восстанови их из ранее созданной копии.","Save ARCANA data as JSON or restore it from an earlier backup."), color = TextMuted, fontSize = 11.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onExportBackup, modifier = Modifier.weight(1f)) { Icon(Icons.Rounded.FileDownload, null); Spacer(Modifier.width(5.dp)); Text(tr("Экспорт","Export"), color = Gold) }
+                OutlinedButton(onClick = onImportBackup, modifier = Modifier.weight(1f)) { Icon(Icons.Rounded.FileUpload, null); Spacer(Modifier.width(5.dp)); Text(tr("Импорт","Import"), color = Gold) }
+            }
         } }
         item { Text(tr("КОМНАТЫ","ROOMS"), color = TextMain, fontWeight = FontWeight.Bold) }
         item { listOf(Icons.Rounded.MenuBook to tr("Библиотека","Library"), Icons.Rounded.Science to tr("Лаборатория","Laboratory"), Icons.Rounded.Visibility to tr("Обсерватория","Observatory"), Icons.Rounded.Inventory2 to tr("Сокровищница","Treasury"), Icons.Rounded.LocalFlorist to tr("Сад фамильяров","Familiar garden")).forEach { (ic, label) -> Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(15.dp), verticalAlignment = Alignment.CenterVertically) { Icon(ic, null, tint = Gold); Spacer(Modifier.width(12.dp)); Text(label, color = TextMain); Spacer(Modifier.weight(1f)); Icon(Icons.Rounded.LockOpen, null, tint = TextMuted) }; Spacer(Modifier.height(7.dp)) } }
@@ -600,6 +633,43 @@ private fun currentStreak(dates: List<String>, recurrence: String = "Daily"): In
     return streak
 }
 
+private fun backupPreferences(p: android.content.SharedPreferences): String {
+    val root = JSONObject()
+    val values = p.all
+    values.forEach { (key, value) ->
+        val item = JSONObject()
+        when (value) {
+            is String -> item.put("type", "string").put("value", value)
+            is Int -> item.put("type", "int").put("value", value)
+            is Long -> item.put("type", "long").put("value", value)
+            is Boolean -> item.put("type", "boolean").put("value", value)
+            is Float -> item.put("type", "float").put("value", value.toDouble())
+            is Set<*> -> { val array = JSONArray(); value.filterIsInstance<String>().forEach { array.put(it) }; item.put("type", "set").put("value", array) }
+        }
+        root.put(key, item)
+    }
+    return JSONObject().put("format", "arcana-backup").put("version", 1).put("preferences", root).toString(2)
+}
+private fun restorePreferences(p: android.content.SharedPreferences, raw: String) {
+    val root = JSONObject(raw)
+    require(root.optString("format") == "arcana-backup") { "Not an ARCANA backup" }
+    val values = root.getJSONObject("preferences")
+    val editor = p.edit().clear()
+    val keys = values.keys()
+    while (keys.hasNext()) {
+        val key = keys.next()
+        val item = values.getJSONObject(key)
+        when (item.optString("type")) {
+            "string" -> editor.putString(key, item.optString("value"))
+            "int" -> editor.putInt(key, item.optInt("value"))
+            "long" -> editor.putLong(key, item.optLong("value"))
+            "boolean" -> editor.putBoolean(key, item.optBoolean("value"))
+            "float" -> editor.putFloat(key, item.optDouble("value").toFloat())
+            "set" -> { val a = item.optJSONArray("value") ?: JSONArray(); editor.putStringSet(key, (0 until a.length()).map { a.optString(it) }.toSet()) }
+        }
+    }
+    editor.apply()
+}
 private fun readGoals(p: android.content.SharedPreferences): List<Goal> = try { val a = JSONArray(p.getString("goals", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Goal(o.getLong("id"), o.getString("title"), o.optInt("target", 1).coerceAtLeast(1), o.optInt("current", 0).coerceAtLeast(0), o.optString("unit", "times")) } } catch (_: Exception) { emptyList() }
 private fun writeGoals(goals: List<Goal>): String { val a = JSONArray(); goals.forEach { a.put(JSONObject().put("id",it.id).put("title",it.title).put("target",it.target).put("current",it.current).put("unit",it.unit)) }; return a.toString() }
 private fun readEntries(p: android.content.SharedPreferences): List<Entry> = try { val a = JSONArray(p.getString("entries", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Entry(o.getLong("id"), o.getString("title"), o.optBoolean("done"), o.optString("kind","task"), o.optString("category","Personal"), o.optString("priority","Normal"), o.optString("dueDate",""), o.optString("recurrence","None")) } } catch (_: Exception) { emptyList() }
