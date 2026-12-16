@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -260,7 +261,52 @@ private fun Arcana(context: Context) {
     }
 }
 
-@Composable private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, goals: List<Goal>, onGoalsChange: (List<Goal>)->Unit, onGoalReward: (Int)->Unit, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit, onFocus: ()->Unit) {
+@Composable @Composable
+private fun ArcanaIllustratedHeader(tr: (String,String)->String, hero: String, level: Int, xp: Int) {
+    val shape = RoundedCornerShape(24.dp)
+    Box(Modifier.fillMaxWidth().height(238.dp)
+        .background(Brush.verticalGradient(listOf(Color(0xFF49395F), Color(0xFF282139), Color(0xFF171522))), shape)
+        .border(1.dp, Color(0xFF806A91), shape)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            drawCircle(Color(0xFFE7D39A).copy(alpha = 0.16f), radius = h * 0.34f, center = androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.36f))
+            drawCircle(Color(0xFFF0DDA8), radius = h * 0.16f, center = androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.36f))
+            val stars = listOf(0.12f to 0.24f, 0.34f to 0.17f, 0.54f to 0.30f, 0.91f to 0.18f, 0.62f to 0.12f)
+            stars.forEachIndexed { i, p -> drawCircle(Color(0xFFFFE8B4).copy(alpha = 0.75f), radius = if (i % 2 == 0) 2.4f else 1.5f, center = androidx.compose.ui.geometry.Offset(w * p.first, h * p.second)) }
+            val far = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, h * 0.70f); lineTo(w * 0.20f, h * 0.40f); lineTo(w * 0.34f, h * 0.63f)
+                lineTo(w * 0.51f, h * 0.35f); lineTo(w * 0.72f, h * 0.70f); lineTo(w, h * 0.48f); lineTo(w, h); lineTo(0f, h); close()
+            }
+            drawPath(far, Color(0xFF554968))
+            val near = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, h * 0.78f); cubicTo(w * 0.20f, h * 0.56f, w * 0.38f, h * 0.90f, w * 0.58f, h * 0.73f)
+                cubicTo(w * 0.78f, h * 0.55f, w * 0.88f, h * 0.77f, w, h * 0.65f); lineTo(w, h); lineTo(0f, h); close()
+            }
+            drawPath(near, Color(0xFF29263B))
+            drawRect(Color(0xFF171522), topLeft = androidx.compose.ui.geometry.Offset(w * 0.67f, h * 0.52f), size = androidx.compose.ui.geometry.Size(w * 0.055f, h * 0.22f))
+            drawRect(Color(0xFF171522), topLeft = androidx.compose.ui.geometry.Offset(w * 0.655f, h * 0.48f), size = androidx.compose.ui.geometry.Size(w * 0.085f, h * 0.045f))
+            drawLine(Color(0xFFD9BD82).copy(alpha = 0.55f), androidx.compose.ui.geometry.Offset(w * 0.05f, h * 0.91f), androidx.compose.ui.geometry.Offset(w * 0.95f, h * 0.91f), strokeWidth = 1.2f)
+        }
+        Column(Modifier.align(Alignment.TopStart).padding(20.dp)) {
+            Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"), color = Color(0xFFE8D9B7), letterSpacing = 1.8.sp, fontSize = 9.sp)
+            Spacer(Modifier.height(8.dp))
+            Text(tr("Добро пожаловать,","WELCOME BACK,"), color = Color(0xFFE9D9C0), fontSize = 11.sp, letterSpacing = 1.3.sp)
+            Text(hero, color = Color(0xFFFFF4DF), fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        }
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 20.dp, vertical = 17.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(tr("Уровень","Level") + " $level", color = Gold, fontWeight = FontWeight.SemiBold)
+                Text("${xp % 100} / 100 XP", color = TextMain, fontSize = 11.sp)
+            }
+            Spacer(Modifier.height(7.dp))
+            LinearProgressIndicator(progress = { (xp % 100) / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Gold, trackColor = Color(0xFF554968))
+            Text(tr("Каждое действие меняет этот мир.","Every action shapes this world."), color = Color(0xFFE0D6E6), fontSize = 11.sp, modifier = Modifier.padding(top = 7.dp))
+        }
+    }
+}
+
+private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, goals: List<Goal>, onGoalsChange: (List<Goal>)->Unit, onGoalReward: (Int)->Unit, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit, onFocus: ()->Unit) {
     val today = java.time.LocalDate.now()
     val tasks = entries.filter { entry ->
         entry.kind != "quest" && (entry.kind == "habit" || entry.dueDate.isBlank() ||
@@ -271,17 +317,7 @@ private fun Arcana(context: Context) {
             runCatching { java.time.LocalDate.parse(entry.dueDate).isAfter(today) }.getOrDefault(false)
     }.sortedBy { it.dueDate }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"), color = TextMuted, letterSpacing = 2.sp, fontSize = 10.sp) }
-        item { CardBox {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(54.dp).background(Raised, CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.AutoAwesome, null, tint = Gold, modifier = Modifier.size(30.dp)) }
-                Spacer(Modifier.width(14.dp)); Column { Text(tr("ДОБРО ПОЖАЛОВАТЬ","WELCOME BACK"), color = TextMuted, fontSize = 9.sp, letterSpacing = 2.sp); Text(hero, color = TextMain, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
-            }
-            Spacer(Modifier.height(18.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(tr("Уровень","Level") + " $level", color = Gold); Text("${xp % 100} / 100 XP", color = TextMuted, fontSize = 12.sp) }
-            LinearProgressIndicator(progress = { (xp % 100) / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(7.dp), color = Gold, trackColor = Raised)
-            Text(tr("Каждое действие меняет этот мир.","Every action shapes this world."), color = TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
-        } }
+        item { ArcanaIllustratedHeader(tr, hero, level, xp) }
         item { Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Stat(Modifier.weight(1f), tasks.count { it.done }.toString(), tr("ГОТОВО","DONE"))
             Stat(Modifier.weight(1f), tasks.count { !it.done }.toString(), tr("АКТИВНО","ACTIVE"))
