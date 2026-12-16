@@ -591,26 +591,33 @@ private fun CardBox(content: @Composable ColumnScope.()->Unit) {
     val shape = RoundedCornerShape(20.dp)
     Column(
         Modifier.fillMaxWidth()
-            .background(
-                Brush.verticalGradient(listOf(Color(0xFF2A233B), Panel, Color(0xFF191525))),
-                shape
-            )
-            .border(1.dp, Color(0xFF514365), shape)
-            .padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp),
-        content = content
+            .background(Brush.verticalGradient(listOf(Color(0xFF332840),Color(0xFF211B30),Color(0xFF191525))),shape)
+            .border(1.dp,Color(0xFF78618A),shape)
+            .padding(1.dp)
+            .border(.6.dp,Color(0xFFB99A70).copy(alpha=.36f),RoundedCornerShape(19.dp))
+            .padding(16.dp),
+        verticalArrangement=Arrangement.spacedBy(10.dp),content=content
     )
 }
-@Composable private fun Stat(modifier: Modifier, value: String, label: String) { Column(modifier.background(Panel, RoundedCornerShape(15.dp)).padding(12.dp)) { Text(value, color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(label, color = TextMuted, fontSize = 8.sp, letterSpacing = 1.sp) } }
+@Composable private fun Stat(modifier: Modifier, value: String, label: String) {
+    Column(modifier.background(Brush.verticalGradient(listOf(Color(0xFF40334F),Color(0xFF211B30))),RoundedCornerShape(16.dp))
+        .border(1.dp,Color(0xFF6D587C),RoundedCornerShape(16.dp)).padding(12.dp)) {
+        Text(value,color=Color(0xFFE9C98B),fontSize=24.sp,fontWeight=FontWeight.Bold)
+        Text(label,color=Color(0xFFC0B4CA),fontSize=8.sp,letterSpacing=1.1.sp)
+    }
+}
 @Composable
 private fun Title(kicker: String, heading: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.width(22.dp).height(1.dp).background(Gold))
-            Text(kicker, color = Gold, fontSize = 10.sp, letterSpacing = 2.2.sp, fontWeight = FontWeight.SemiBold)
-            Box(Modifier.width(22.dp).height(1.dp).background(Color(0xFF514365)))
+    Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xFF3A2C49),Color(0xFF211B30),Color(0xFF30243D))),RoundedCornerShape(18.dp))
+        .border(1.dp,Color(0xFF6D587C),RoundedCornerShape(18.dp)).padding(horizontal=17.dp,vertical=15.dp),
+        verticalArrangement=Arrangement.spacedBy(7.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.width(20.dp).height(1.dp).background(Color(0xFFD8B77A)))
+            Text(kicker,color=Color(0xFFE4C68F),fontSize=9.sp,letterSpacing=2.2.sp,fontWeight=FontWeight.Bold)
+            Box(Modifier.width(20.dp).height(1.dp).background(Color(0xFFD8B77A).copy(alpha=.55f)))
         }
-        Text(heading, color = TextMain, fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.2.sp)
+        Text(heading,color=Color(0xFFFFF3DF),fontSize=24.sp,fontWeight=FontWeight.Bold,letterSpacing=.2.sp)
+        Text("✦     ·     ✧     ·     ✦",color=Color(0xFFB69BCF),fontSize=11.sp,letterSpacing=3.sp)
     }
 }
 @Composable private fun Empty(message: String) { Box(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(15.dp)).padding(20.dp), contentAlignment = Alignment.Center) { Text(message, color = TextMuted, fontSize = 12.sp) } }
