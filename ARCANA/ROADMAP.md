@@ -126,3 +126,9 @@ Habit completions are recorded as date-keyed history in local preferences, indep
 - [ ] Create separate canonical hero, familiar, and tower-room illustrations at production aspect ratios.
 - [ ] Redraw/export individual icons and map markers as clean reusable assets.
 - [ ] Validate final assets at target Android densities and integrate only after design QA.
+
+
+### Individual master concept references
+- [x] Generate a dedicated canonical hero portrait reference.
+- [ ] Generate separate familiar family and Sanctum tower / room master references.
+- [ ] Prepare production-ready isolated icon and item assets; concept sheets are not final exports.
