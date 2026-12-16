@@ -77,7 +77,7 @@ A world shaped by your actions.
 - [ ] Familiars, pets, and companion progression.
 
 ### Polish and release
-- [ ] Establish a consistent stylized high-fantasy art bible (palette, linework, shape language, character proportions, environment treatment, UI ornament rules).
+- [x] Establish the visual art direction and mixed-palette / rich-density / hybrid-interface design system in `VISUAL_ART_DIRECTION.md` and `DESIGN_SYSTEM.md`.
 - [ ] Create original painterly fantasy assets and illustrated environments; keep cartoon influence elegant and avoid anime/manga conventions.
 - [x] Define and document the approved art direction in `VISUAL_ART_DIRECTION.md`.
 - [x] Begin UI polish with layered fantasy card surfaces and ornamental section headers.
