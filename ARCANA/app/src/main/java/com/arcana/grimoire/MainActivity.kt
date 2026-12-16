@@ -11,6 +11,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -264,74 +268,25 @@ private fun Arcana(context: Context) {
 @Composable
 private fun ArcanaIllustratedHeader(tr: (String,String)->String, hero: String, level: Int, xp: Int) {
     val shape = RoundedCornerShape(26.dp)
-    Box(
-        Modifier.fillMaxWidth().height(252.dp)
-            .background(Brush.verticalGradient(listOf(Color(0xFF55446A), Color(0xFF30263F), Color(0xFF171522))), shape)
-            .border(1.dp, Color(0xFF9B80A7), shape)
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w=size.width; val h=size.height
-            val moon=androidx.compose.ui.geometry.Offset(w*.78f,h*.34f)
-            drawCircle(Color(0xFFE7C98E).copy(alpha=.12f),h*.39f,moon)
-            drawCircle(Color(0xFFE9D5A5).copy(alpha=.18f),h*.29f,moon)
-            drawCircle(Color(0xFFFFE7B5),h*.155f,moon)
-            val stars=listOf(.08f to .20f,.22f to .13f,.39f to .22f,.53f to .12f,.66f to .18f,.91f to .12f,.94f to .34f,.13f to .39f,.47f to .35f)
-            stars.forEachIndexed { i,p ->
-                val c=androidx.compose.ui.geometry.Offset(w*p.first,h*p.second)
-                drawCircle(Color(0xFFFFE9C0).copy(alpha=.75f),if(i%3==0) 2.7f else 1.5f,c)
-                if(i%3==0) { drawLine(Color(0xFFFFE9C0).copy(alpha=.42f),androidx.compose.ui.geometry.Offset(c.x-5,c.y),androidx.compose.ui.geometry.Offset(c.x+5,c.y),1f); drawLine(Color(0xFFFFE9C0).copy(alpha=.42f),androidx.compose.ui.geometry.Offset(c.x,c.y-5),androidx.compose.ui.geometry.Offset(c.x,c.y+5),1f) }
-            }
-            val distant=androidx.compose.ui.graphics.Path().apply {
-                moveTo(0f,h*.72f); cubicTo(w*.13f,h*.53f,w*.18f,h*.43f,w*.31f,h*.59f)
-                cubicTo(w*.43f,h*.42f,w*.49f,h*.36f,w*.61f,h*.59f)
-                cubicTo(w*.76f,h*.44f,w*.84f,h*.51f,w,h*.40f); lineTo(w,h);lineTo(0f,h);close()
-            }
-            drawPath(distant,Color(0xFF665675))
-            val mid=androidx.compose.ui.graphics.Path().apply {
-                moveTo(0f,h*.78f); cubicTo(w*.18f,h*.61f,w*.27f,h*.68f,w*.42f,h*.76f)
-                cubicTo(w*.58f,h*.60f,w*.68f,h*.69f,w*.79f,h*.73f)
-                cubicTo(w*.88f,h*.65f,w*.94f,h*.62f,w,h*.67f);lineTo(w,h);lineTo(0f,h);close()
-            }
-            drawPath(mid,Color(0xFF3B304C))
-            // A storybook tower with a steep roof, lit windows and a small observatory.
-            val tx=w*.69f; val base=h*.79f
-            val tower=androidx.compose.ui.graphics.Path().apply {
-                moveTo(tx,base);lineTo(tx+w*.015f,h*.49f);lineTo(tx+w*.09f,h*.49f);lineTo(tx+w*.105f,base);close()
-            }
-            drawPath(tower,Color(0xFF211B30))
-            val roof=androidx.compose.ui.graphics.Path().apply {
-                moveTo(tx-w*.012f,h*.50f);lineTo(tx+w*.052f,h*.405f);lineTo(tx+w*.117f,h*.50f);close()
-            }
-            drawPath(roof,Color(0xFF171522))
-            drawRect(Color(0xFF171522),androidx.compose.ui.geometry.Offset(tx+w*.025f,h*.43f),androidx.compose.ui.geometry.Size(w*.055f,h*.07f))
-            drawCircle(Color(0xFFD8B879),5f,androidx.compose.ui.geometry.Offset(tx+w*.052f,h*.57f))
-            drawCircle(Color(0xFFD8B879),4f,androidx.compose.ui.geometry.Offset(tx+w*.052f,h*.67f))
-            // Foreground fir trees create depth around the tower.
-            for(i in 0..8) {
-                val x=w*(.04f+i*.105f); val y=h*(.82f+(i%3)*.018f); val s=h*(.11f+(i%2)*.035f)
-                val tree=androidx.compose.ui.graphics.Path().apply {
-                    moveTo(x,y-s);lineTo(x-s*.34f,y-s*.48f);lineTo(x-s*.18f,y-s*.48f);lineTo(x-s*.48f,y-s*.12f)
-                    lineTo(x-s*.20f,y-s*.12f);lineTo(x,y);lineTo(x+s*.20f,y-s*.12f);lineTo(x+s*.48f,y-s*.12f)
-                    lineTo(x+s*.18f,y-s*.48f);lineTo(x+s*.34f,y-s*.48f);close()
-                }
-                drawPath(tree,if(i%2==0) Color(0xFF211D31) else Color(0xFF292239))
-            }
-            drawLine(Color(0xFFD9BD82).copy(alpha=.65f),androidx.compose.ui.geometry.Offset(w*.05f,h*.91f),androidx.compose.ui.geometry.Offset(w*.95f,h*.91f),1.2f)
-        }
-        Column(Modifier.align(Alignment.TopStart).padding(20.dp)) {
-            Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"),color=Color(0xFFFFE9C8),letterSpacing=1.8.sp,fontSize=9.sp)
-            Spacer(Modifier.height(8.dp))
-            Text(tr("Добро пожаловать,","WELCOME BACK,"),color=Color(0xFFF0E1CD),fontSize=11.sp,letterSpacing=1.3.sp)
-            Text(hero,color=Color(0xFFFFF5E4),fontSize=25.sp,fontWeight=FontWeight.Bold)
+    Box(Modifier.fillMaxWidth().height(270.dp).clip(shape).background(Color(0xFF21172D),shape).border(1.dp,Color(0xFFB99A70),shape)) {
+        Image(painterResource(id=R.drawable.arcana_world),contentDescription=tr("Нарисованный лунный замок в волшебной долине","Painted moonlit castle in an enchanted valley"),modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0xB80E0B18),.40f to Color(0x30110C1B),.68f to Color(0x44110C1B),1f to Color(0xE6100C19))))
+        Column(Modifier.align(Alignment.TopStart).padding(start=20.dp,top=19.dp,end=18.dp)) {
+            Text("✦  ARCANA CHRONICLES  ✦",color=Color(0xFFFFE6B5),letterSpacing=2.1.sp,fontSize=9.sp,fontWeight=FontWeight.Bold)
+            Spacer(Modifier.height(15.dp))
+            Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"),color=Color(0xFFFFE9C8),letterSpacing=1.5.sp,fontSize=9.sp)
+            Spacer(Modifier.height(7.dp))
+            Text(tr("Добро пожаловать,","WELCOME BACK,"),color=Color(0xFFF7EBDD),fontSize=12.sp,letterSpacing=1.sp)
+            Text(hero,color=Color(0xFFFFF5E4),fontSize=27.sp,fontWeight=FontWeight.Bold)
         }
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal=20.dp,vertical=17.dp)) {
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                Text(tr("Уровень","Level")+" $level",color=Gold,fontWeight=FontWeight.SemiBold)
-                Text("${xp%100} / 100 XP",color=TextMain,fontSize=11.sp)
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                Text(tr("Уровень","Level")+" $level",color=Color(0xFFFFD88D),fontWeight=FontWeight.Bold,fontSize=17.sp)
+                Text("${xp%100} / 100 XP",color=Color(0xFFFFF3DF),fontSize=12.sp,fontWeight=FontWeight.SemiBold)
             }
-            Spacer(Modifier.height(7.dp))
-            LinearProgressIndicator(progress={ (xp%100)/100f },modifier=Modifier.fillMaxWidth().height(7.dp),color=Gold,trackColor=Color(0xFF665675))
-            Text(tr("Каждое действие меняет этот мир.","Every action shapes this world."),color=Color(0xFFF0E4EE),fontSize=11.sp,modifier=Modifier.padding(top=7.dp))
+            Spacer(Modifier.height(8.dp))
+            LinearProgressIndicator(progress={ (xp%100)/100f },modifier=Modifier.fillMaxWidth().height(7.dp),color=Color(0xFFE7C17D),trackColor=Color(0xFF594765))
+            Text(tr("Каждое действие меняет этот мир.","Every action shapes this world."),color=Color(0xFFFFF0DE),fontSize=11.sp,modifier=Modifier.padding(top=8.dp))
         }
     }
 }
