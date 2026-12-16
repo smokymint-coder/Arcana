@@ -201,12 +201,12 @@ internal fun RpgEngineScreen(
                     Text(tr(listOf("На тропе появляется дикий страж.","Из чащи доносится древний шёпот.","Перед тобой мерцает осколок атласа.")[profile.encounter.coerceIn(0,2)],listOf("A wild guardian blocks the trail.","An ancient whisper rises from the woods.","An Atlas Shard glimmers ahead.")[profile.encounter.coerceIn(0,2)]),color=Color(0xFFB8A2E8),fontSize=12.sp)
                     Button(onClick={
                         val power=attack+defense
-                        val difficulty=listOf(9,13,17)[profile.encounter.coerceIn(0,2)]
+                        val difficulty=listOf(9,12,15)[profile.encounter.coerceIn(0,2)]
                         val success=power+level*2>=difficulty
                         if(success) {
                             val next=profile.encounter+1
                             val drop=if(next==3) "star_charm" else if(next==2) "ore" else "herb"
-                            val newInventory=profile.inventory+drop+(if(next==3) "ember_blade" else "")
+                            val newInventory=profile.inventory+listOf(drop)+(if(next==3) listOf("ember_blade") else emptyList())
                             val newStep=if(next==3) (profile.storyStep+1).coerceAtMost(3) else profile.storyStep
                             update(profile.copy(gold=profile.gold+listOf(20,30,60)[profile.encounter.coerceIn(0,2)],crystals=profile.crystals+(if(next==3) 1 else 0),inventory=newInventory,encounter=if(next==3) 0 else next,expedition=next!=3,storyStep=newStep,disciplineXp=profile.disciplineXp+("Exploration" to ((profile.disciplineXp["Exploration"]?:0)+35))))
                             onXpReward(if(next==3) 60 else 20)
