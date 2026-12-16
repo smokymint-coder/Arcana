@@ -48,7 +48,8 @@ private fun Arcana(context: Context) {
     var hero by remember { mutableStateOf(p.getString("hero", "Aether") ?: "Aether") }
     var xp by remember { mutableIntStateOf(p.getInt("xp", 0)) }
     var mana by remember { mutableIntStateOf(p.getInt("mana", 100)) }
-    var entries by remember { mutableStateOf(readEntries(p)) }
+    val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
+    var entries by remember { mutableStateOf(readEntries(p).map { entry -> if (entry.kind == "habit" && p.getString("habitDoneDate:${entry.id}", "") != todayKey) entry.copy(done = false) else entry }) }
     var notes by remember { mutableStateOf(p.getString("notes", "") ?: "") }
     var addKind by remember { mutableStateOf("task") }
     var dialog by remember { mutableStateOf(false) }
@@ -58,7 +59,6 @@ private fun Arcana(context: Context) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var stepsDialog by remember { mutableStateOf(false) }
     var stepsDraft by remember { mutableStateOf("") }
-    val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
     var manualSteps by remember { mutableIntStateOf(p.getInt("manualSteps:" + todayKey, 0)) }
     var worldMeters by remember { mutableLongStateOf(p.getLong("worldMeters", 0L)) }
     var soundEffectsOn by remember { mutableStateOf(p.getBoolean("soundEffectsOn", true)) }
@@ -71,12 +71,20 @@ private fun Arcana(context: Context) {
     fun persist(list: List<Entry>) { p.edit().putString("entries", writeEntries(list)).apply() }
     fun award(amount: Int) { xp = (xp + amount).coerceAtLeast(0); p.edit().putInt("xp", xp).apply() }
     fun toggleEntry(e: Entry) {
-        entries = entries.map { if (it.id == e.id) it.copy(done = !it.done) else it }
+        val completing = !e.done
+        entries = entries.map { if (it.id == e.id) it.copy(done = completing) else it }
         persist(entries)
         playUiSound()
-        val reward = when (e.kind) { "habit" -> 5; "quest" -> 20; else -> 10 }
-        award(if (e.done) -reward else reward)
-        if (!e.done) playRewardSound()
+        if (completing) {
+            val rewardKey = if (e.kind == "habit") "rewarded:${e.id}:$todayKey" else "rewarded:${e.id}:once"
+            if (!p.getBoolean(rewardKey, false)) {
+                val reward = when (e.kind) { "habit" -> 5; "quest" -> 20; else -> 10 }
+                award(reward)
+                p.edit().putBoolean(rewardKey, true).apply()
+                playRewardSound()
+            }
+            if (e.kind == "habit") p.edit().putString("habitDoneDate:${e.id}", todayKey).apply()
+        }
     }
 
     LaunchedEffect(focusStart) {
