@@ -134,7 +134,7 @@ private fun Arcana(context: Context) {
                         onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) },
                         onAdd = { editingEntry = null; addKind = "task"; draft = ""; draftCategory = "Personal"; draftPriority = "Normal"; draftDueDate = ""; draftRecurrence = "None"; dialog = true }, onEdit = { editEntry(it) },
                         onFocus = { playUiSound(); if (focusStart == 0L) { focusStart = System.currentTimeMillis(); p.edit().putLong("focusStart", focusStart).apply() } else { focusStart = 0L; p.edit().putLong("focusStart", 0L).apply() } })
-                    1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, habitHistory = entries.filter { it.kind == "habit" }.associate { it.id to readCompletionDates(p, it.id) }, onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) }, onAdd = { editingEntry = null; addKind = "habit"; draft = ""; draftCategory = "Personal"; draftPriority = "Normal"; draftDueDate = ""; draftRecurrence = "Daily"; dialog = true }, onEdit = { editEntry(it) })
+                    1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries, activityHistory = entries.associate { it.id to readCompletionDates(p, it.id) }, onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) }, onAdd = { editingEntry = null; addKind = "habit"; draft = ""; draftCategory = "Personal"; draftPriority = "Normal"; draftDueDate = ""; draftRecurrence = "Daily"; dialog = true }, onEdit = { editEntry(it) })
                     2 -> RpgEngineScreen(context, tr, "world", hero, level, xp, mana, manualSteps, worldMeters, quests = entries.filter { it.kind == "quest" }, onAddQuest = { addKind = "quest"; draft = ""; draftCategory = "Adventure"; draftPriority = "Normal"; draftDueDate = ""; draftRecurrence = "None"; dialog = true }, onQuestToggle = { e -> toggleEntry(e) }, onQuestRemove = { e -> removeEntry(e) }, onManaChange = { mana = it; p.edit().putInt("mana", it).apply() }, onXpReward = { award(it) })
                     3 -> RpgEngineScreen(context, tr, "character", hero, level, xp, mana, manualSteps, worldMeters, onManaChange = { mana = it; p.edit().putInt("mana", it).apply() }, onXpReward = { award(it) })
                     else -> Sanctum(tr, mana, { mana = (mana + 10).coerceAtMost(100); p.edit().putInt("mana", mana).apply() }, soundEffectsOn, { soundEffectsOn = it; p.edit().putBoolean("soundEffectsOn", it).apply(); if (it) sound.startTone(ToneGenerator.TONE_PROP_ACK, 90) }, tr("Мастерская","Workshop"))
@@ -265,47 +265,13 @@ private fun Arcana(context: Context) {
     }
 }
 
-@Composable private fun Journal(tr: (String,String)->String, notes: String, onNotes: (String)->Unit, habits: List<Entry>, habitHistory: Map<Long,List<String>>, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit) {
+@Composable private fun Journal(tr: (String,String)->String, notes: String, onNotes: (String)->Unit, entries: List<Entry>, activityHistory: Map<Long,List<String>>, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit) {
+    val habits = entries.filter { it.kind == "habit" }
+    val habitHistory = activityHistory
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Title(tr("ГРИМУАР","JOURNAL"), tr("Записи и привычки","Notes & habits")) }
         item { CardBox { Text(tr("ЛИЧНЫЕ ЗАПИСИ","PERSONAL NOTES"), color = Gold, fontSize = 10.sp, letterSpacing = 2.sp); OutlinedTextField(value = notes, onValueChange = onNotes, modifier = Modifier.fillMaxWidth().heightIn(min = 130.dp), placeholder = { Text(tr("Запиши мысли, идеи и открытия...","Capture thoughts, ideas and discoveries...")) }) } }
-        item {
-            val allDates = habitHistory.values.flatten().toSet()
-            val today = java.time.LocalDate.now()
-            val monthStart = today.withDayOfMonth(1)
-            val monthDays = monthStart.lengthOfMonth()
-            val offset = monthStart.dayOfWeek.value - 1
-            val monthDates = allDates.count { raw -> runCatching { java.time.LocalDate.parse(raw).let { it.year == today.year && it.month == today.month } }.getOrDefault(false) }
-            CardBox {
-                Text(tr("ОБЗОР ПРИВЫЧЕК","HABIT OVERVIEW"), color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column { Text(habits.size.toString(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(tr("Привычки","Habits"), color = TextMuted, fontSize = 10.sp) }
-                    Column { Text(allDates.size.toString(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(tr("Отметки","Check-ins"), color = TextMuted, fontSize = 10.sp) }
-                    Column { Text(monthDates.toString(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(tr("В этом месяце","This month"), color = TextMuted, fontSize = 10.sp) }
-                }
-                Divider(color = Raised)
-                Text(tr("КАЛЕНДАРЬ","CALENDAR") + " · " + tr(today.month.name.lowercase().replaceFirstChar { it.uppercase() }, today.month.name) + " ${today.year}", color = TextMuted, fontSize = 10.sp)
-                Row(Modifier.fillMaxWidth()) {
-                    listOf("Пн" to "Mo", "Вт" to "Tu", "Ср" to "We", "Чт" to "Th", "Пт" to "Fr", "Сб" to "Sa", "Вс" to "Su").forEach { (ru, en) ->
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Text(tr(ru,en), color = TextMuted, fontSize = 9.sp) }
-                    }
-                }
-                val cells = List(offset) { 0 } + (1..monthDays).toList()
-                cells.chunked(7).forEach { week ->
-                    Row(Modifier.fillMaxWidth()) {
-                        week.forEach { number ->
-                            val date = if (number == 0) "" else monthStart.withDayOfMonth(number).toString()
-                            val marked = date in allDates
-                            Box(Modifier.weight(1f).padding(2.dp).aspectRatio(1f).background(if (marked) Color(0xFF514365) else Raised.copy(alpha = 0.35f), CircleShape), contentAlignment = Alignment.Center) {
-                                if (number > 0) Text(number.toString(), color = if (marked) Gold else if (number == today.dayOfMonth) TextMain else TextMuted, fontSize = 10.sp, fontWeight = if (marked) FontWeight.Bold else FontWeight.Normal)
-                            }
-                        }
-                        repeat(7-week.size) { Spacer(Modifier.weight(1f)) }
-                    }
-                }
-                Text(tr("Подсвечены дни, когда выполнена хотя бы одна привычка.","Highlighted days show when at least one habit was completed."), color = TextMuted, fontSize = 9.sp)
-            }
-        }
+        item { CalendarAndAnalytics(tr, entries, activityHistory) }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(tr("ПРИВЫЧКИ","HABITS"), color = TextMain, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Новая","New"), color = Gold) } } }
         if (habits.isEmpty()) item { Empty(tr("Создай привычку, чтобы отслеживать регулярность.","Create a habit to track consistency.")) }
         items(habits, key = { it.id }) { e ->
@@ -315,6 +281,80 @@ private fun Arcana(context: Context) {
             Row(Modifier.fillMaxWidth().padding(start = 44.dp, end = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("Серия: $streak дн. · ${when(e.recurrence){"Daily"->"ежедневно";"Weekdays"->"будни";"Weekly"->"еженедельно";else->"без повтора"}}","Streak: $streak days · ${e.recurrence}"), color = Violet, fontSize = 10.sp)
                 Text(tr("Выполнено: ${dates.size} дней","Completed: ${dates.size} days"), color = TextMuted, fontSize = 10.sp)
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun CalendarAndAnalytics(tr: (String,String)->String, entries: List<Entry>, history: Map<Long,List<String>>) {
+    var month by remember { mutableStateOf(java.time.LocalDate.now().withDayOfMonth(1)) }
+    var selected by remember { mutableStateOf(java.time.LocalDate.now()) }
+    val allDates = history.values.flatten().toSet()
+    val dueDates = entries.mapNotNull { it.dueDate.takeIf { value -> value.isNotBlank() } }.toSet()
+    val monthPrefix = month.toString().take(7)
+    val monthCompletions = history.values.sumOf { dates -> dates.count { it.startsWith(monthPrefix) } }
+    val weekStart = java.time.LocalDate.now().minusDays(6)
+    val weeklyCompletions = history.values.sumOf { dates -> dates.count { raw -> runCatching { val d = java.time.LocalDate.parse(raw); !d.isBefore(weekStart) && !d.isAfter(java.time.LocalDate.now()) }.getOrDefault(false) } }
+    val monthDue = entries.count { it.dueDate.startsWith(monthPrefix) }
+    val selectedCompletions = entries.filter { selected.toString() in history[it.id].orEmpty() }
+    val selectedDue = entries.filter { it.dueDate == selected.toString() }
+    val monthNamesRu = listOf("Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь")
+    val monthName = if (tr("RU","EN") == "RU") monthNamesRu[month.monthValue - 1] else month.month.name.lowercase().replaceFirstChar { it.uppercase() }
+    CardBox {
+        Text(tr("ОБЗОР АКТИВНОСТИ","ACTIVITY OVERVIEW"), color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column { Text(weeklyCompletions.toString(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(tr("За 7 дней","Last 7 days"), color = TextMuted, fontSize = 10.sp) }
+            Column { Text(monthCompletions.toString(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(tr("В этом месяце","This month"), color = TextMuted, fontSize = 10.sp) }
+            Column { Text(monthDue.toString(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(tr("Дедлайны","Due dates"), color = TextMuted, fontSize = 10.sp) }
+        }
+        Divider(color = Raised)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { month = month.minusMonths(1); selected = month }) { Icon(Icons.Rounded.ChevronLeft, tr("Предыдущий месяц","Previous month"), tint = Gold) }
+            Text("$monthName ${month.year}", color = TextMain, fontWeight = FontWeight.SemiBold)
+            IconButton(onClick = { month = month.plusMonths(1); selected = month }) { Icon(Icons.Rounded.ChevronRight, tr("Следующий месяц","Next month"), tint = Gold) }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            listOf("Пн" to "Mo", "Вт" to "Tu", "Ср" to "We", "Чт" to "Th", "Пт" to "Fr", "Сб" to "Sa", "Вс" to "Su").forEach { (ru, en) ->
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Text(tr(ru,en), color = TextMuted, fontSize = 9.sp) }
+            }
+        }
+        val offset = month.dayOfWeek.value - 1
+        val cells = List(offset) { 0 } + (1..month.lengthOfMonth()).toList()
+        cells.chunked(7).forEach { week ->
+            Row(Modifier.fillMaxWidth()) {
+                week.forEach { number ->
+                    if (number == 0) Spacer(Modifier.weight(1f).aspectRatio(1f))
+                    else {
+                        val date = month.withDayOfMonth(number)
+                        val key = date.toString()
+                        val marked = key in allDates || key in dueDates
+                        Box(Modifier.weight(1f).padding(2.dp).aspectRatio(1f).background(if (selected == date) Color(0xFF66527F) else if (marked) Color(0xFF514365) else Raised.copy(alpha = 0.35f), CircleShape).clickable { selected = date }, contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                Text(number.toString(), color = if (selected == date || marked) Gold else TextMuted, fontSize = 10.sp, fontWeight = if (marked) FontWeight.Bold else FontWeight.Normal)
+                                if (marked) Box(Modifier.size(3.dp).background(Gold, CircleShape))
+                            }
+                        }
+                    }
+                }
+                repeat(7-week.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+        Text(tr("Выбранная дата:","Selected date:") + " $selected", color = Violet, fontSize = 11.sp)
+        val agenda = (selectedDue + selectedCompletions).distinctBy { it.id }
+        if (agenda.isEmpty()) Text(tr("На эту дату нет запланированных или отмеченных действий.","No scheduled or completed activities on this date."), color = TextMuted, fontSize = 10.sp)
+        else agenda.forEach { entry ->
+            val due = entry.dueDate == selected.toString()
+            val completed = selected.toString() in history[entry.id].orEmpty()
+            Row(Modifier.fillMaxWidth().background(Raised.copy(alpha = 0.45f), RoundedCornerShape(10.dp)).padding(9.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (entry.kind == "habit") Icons.Rounded.Repeat else Icons.Rounded.CheckCircle, null, tint = if (completed) Gold else Violet, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(entry.title, color = TextMain, fontSize = 11.sp)
+                    Text(entry.category, color = TextMuted, fontSize = 9.sp)
+                }
+                Text(if (completed) tr("Выполнено","Done") else if (due) tr("Срок","Due") else "", color = if (completed) Gold else TextMuted, fontSize = 9.sp)
             }
         }
     }
