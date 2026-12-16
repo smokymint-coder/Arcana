@@ -11,8 +11,8 @@ android {
         applicationId = "com.arcana.grimoire"
         minSdk = 29
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.4.0"
+        versionCode = 4
+        versionName = "0.5.0"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
