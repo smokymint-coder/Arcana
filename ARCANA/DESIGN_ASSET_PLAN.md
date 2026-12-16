@@ -181,3 +181,31 @@ Still required before implementation:
 - Production asset naming, dimensions, density variants, compression, and Android integration QA.
 
 No app source code or APK build was changed as part of this design batch.
+
+
+## Individual asset refinement batch — design notes
+
+### Canonical hero portrait (master reference)
+- The hero is an original young adult mage with chestnut-brown wavy hair, warm expressive features, a deep-plum cloak with antique-gold fastenings, and a subtle star/compass emblem.
+- Keep anatomy and facial proportions natural and illustrated; avoid anime styling, oversized eyes, or chibi proportions.
+- Portrait lighting: soft warm key light with restrained violet magical rim light.
+- The hero's appearance is a reference baseline only; future customization should preserve identity while allowing hairstyle, hair color, eyes, outfit, cloak, and accessories to change.
+
+### Familiar family (master reference)
+- Establish distinct silhouettes and personalities for an observant snowy owl, curious russet fox, small violet-blue dragon, and gentle woodland spirit.
+- Use the same painterly rendering, warm light direction, and accessory language across all companions.
+- Avoid excessive micro-detail so each familiar remains recognizable in a small portrait and a compact UI card.
+
+### Sanctum exterior and rooms (master reference)
+- Exterior: a tall, welcoming wizard tower with warm lit windows, stone and timber structure, observatory details, plants, and a clear recognizable silhouette.
+- Study: bookshelves, writing desk, maps, candlelight.
+- Workshop: cauldron, glass vessels, tools, glowing ingredients.
+- Greenhouse: arched glass roof, herbs, vines, botanical tables.
+- Trophy Gallery: artifact plinths, framed discoveries, display shelves.
+- Familiar Nook: soft bedding, perches, toys, warm safe lighting.
+- All rooms share the same architectural materials, window shapes, and lighting palette.
+
+### Export / implementation handoff
+- Each master illustration must be delivered as its own file, with a clean focal crop and no baked-in labels.
+- UI text, item counts, costs, level labels, and progress overlays must be native app elements, never embedded in the illustration.
+- Keep both a full composition and a phone-safe crop; test at the smallest supported device width.
