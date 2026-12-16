@@ -261,7 +261,7 @@ private fun Arcana(context: Context) {
     }
 }
 
-@Composable @Composable
+@Composable
 private fun ArcanaIllustratedHeader(tr: (String,String)->String, hero: String, level: Int, xp: Int) {
     val shape = RoundedCornerShape(24.dp)
     Box(Modifier.fillMaxWidth().height(238.dp)
@@ -306,6 +306,7 @@ private fun ArcanaIllustratedHeader(tr: (String,String)->String, hero: String, l
     }
 }
 
+@Composable
 private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, goals: List<Goal>, onGoalsChange: (List<Goal>)->Unit, onGoalReward: (Int)->Unit, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit, onFocus: ()->Unit) {
     val today = java.time.LocalDate.now()
     val tasks = entries.filter { entry ->
