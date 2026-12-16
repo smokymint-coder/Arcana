@@ -164,3 +164,20 @@ Generated concept references now cover:
 - A dedicated Journal visual direction with calendar, activity history, filters, and analytics.
 
 These are approved as style references for further refinement, not final production assets. Text, UI labels, dates, map markers, and tiny icon details in generated sheets may be inaccurate and must be recreated as native app UI or individually redrawn assets. The atlas should be treated as a background/terrain reference; live route and unlock markers must be separate app elements.
+
+
+## Batch completion note — 2026-12-16
+
+The first broad visual-reference batch is complete:
+- World atlas terrain reference generated.
+- Combined five-screen and reusable asset-family showcase generated.
+- Hero portrait direction, owl/fox/dragon familiar concepts, tower exterior/interior direction, room thumbnails, equipment, collectible, resource, and UI icon families are represented in the showcase references.
+- The visual direction remains consistent with the approved illustrated fantasy brief.
+
+Still required before implementation:
+- Separate high-resolution master illustrations for the canonical hero, each familiar, tower exterior, and individual rooms.
+- Individually exported icons, markers, and item sprites (not cropped from a dense concept collage).
+- A localization-safe, text-free map plate and separate live map overlays.
+- Production asset naming, dimensions, density variants, compression, and Android integration QA.
+
+No app source code or APK build was changed as part of this design batch.
