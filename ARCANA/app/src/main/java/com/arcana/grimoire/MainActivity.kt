@@ -37,7 +37,7 @@ private val Violet = Color(0xFFB8A2E8)
 private val TextMain = Color(0xFFF2EDE3)
 private val TextMuted = Color(0xFFAAA2B8)
 
-data class Entry(val id: Long, val title: String, val done: Boolean = false, val kind: String = "task")
+data class Entry(val id: Long, val title: String, val done: Boolean = false, val kind: String = "task", val category: String = "Personal", val priority: String = "Normal", val dueDate: String = "", val recurrence: String = "None")
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContent { Arcana(this) } }
 }
@@ -56,6 +56,10 @@ private fun Arcana(context: Context) {
     var addKind by remember { mutableStateOf("task") }
     var dialog by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf("") }
+    var draftCategory by remember { mutableStateOf("Personal") }
+    var draftPriority by remember { mutableStateOf("Normal") }
+    var draftDueDate by remember { mutableStateOf("") }
+    var draftRecurrence by remember { mutableStateOf("None") }
     var focusMinutes by remember { mutableIntStateOf(p.getInt("focus", 25)) }
     var focusStart by remember { mutableLongStateOf(p.getLong("focusStart", 0L)) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -126,10 +130,10 @@ private fun Arcana(context: Context) {
                 when (tab) {
                     0 -> Today(tr, hero, level, xp, entries, focusRemaining, focusStart > 0L, manualSteps, onManualSteps = { stepsDialog = true; stepsDraft = manualSteps.toString() },
                         onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) },
-                        onAdd = { addKind = "task"; draft = ""; dialog = true },
+                        onAdd = { addKind = "task"; draft = ""; draftCategory = "Personal"; draftPriority = "Normal"; draftDueDate = ""; draftRecurrence = "None"; dialog = true },
                         onFocus = { playUiSound(); if (focusStart == 0L) { focusStart = System.currentTimeMillis(); p.edit().putLong("focusStart", focusStart).apply() } else { focusStart = 0L; p.edit().putLong("focusStart", 0L).apply() } })
-                    1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, habitHistory = entries.filter { it.kind == "habit" }.associate { it.id to readCompletionDates(p, it.id) }, onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) }, onAdd = { addKind = "habit"; draft = ""; dialog = true })
-                    2 -> RpgEngineScreen(context, tr, "world", hero, level, xp, mana, manualSteps, worldMeters, quests = entries.filter { it.kind == "quest" }, onAddQuest = { addKind = "quest"; draft = ""; dialog = true }, onQuestToggle = { e -> toggleEntry(e) }, onQuestRemove = { e -> removeEntry(e) }, onManaChange = { mana = it; p.edit().putInt("mana", it).apply() }, onXpReward = { award(it) })
+                    1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, habitHistory = entries.filter { it.kind == "habit" }.associate { it.id to readCompletionDates(p, it.id) }, onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) }, onAdd = { addKind = "habit"; draft = ""; draftCategory = "Personal"; draftPriority = "Normal"; draftDueDate = ""; draftRecurrence = "Daily"; dialog = true })
+                    2 -> RpgEngineScreen(context, tr, "world", hero, level, xp, mana, manualSteps, worldMeters, quests = entries.filter { it.kind == "quest" }, onAddQuest = { addKind = "quest"; draft = ""; draftCategory = "Adventure"; draftPriority = "Normal"; draftDueDate = ""; draftRecurrence = "None"; dialog = true }, onQuestToggle = { e -> toggleEntry(e) }, onQuestRemove = { e -> removeEntry(e) }, onManaChange = { mana = it; p.edit().putInt("mana", it).apply() }, onXpReward = { award(it) })
                     3 -> RpgEngineScreen(context, tr, "character", hero, level, xp, mana, manualSteps, worldMeters, onManaChange = { mana = it; p.edit().putInt("mana", it).apply() }, onXpReward = { award(it) })
                     else -> Sanctum(tr, mana, { mana = (mana + 10).coerceAtMost(100); p.edit().putInt("mana", mana).apply() }, soundEffectsOn, { soundEffectsOn = it; p.edit().putBoolean("soundEffectsOn", it).apply(); if (it) sound.startTone(ToneGenerator.TONE_PROP_ACK, 90) }, tr("Мастерская","Workshop"))
                 }
@@ -179,8 +183,35 @@ private fun Arcana(context: Context) {
         if (dialog) {
             AlertDialog(onDismissRequest = { dialog = false }, containerColor = Panel,
                 title = { Text(when(addKind) { "habit" -> tr("Новая привычка","New habit"); "quest" -> tr("Новый квест","New quest"); else -> tr("Новая задача","New task") }, color = TextMain) },
-                text = { OutlinedTextField(value = draft, onValueChange = { draft = it }, singleLine = true, label = { Text(tr("Название","Title")) }) },
-                confirmButton = { TextButton(onClick = { if (draft.isNotBlank()) { entries = entries + Entry(System.currentTimeMillis(), draft.trim(), false, addKind); persist(entries) }; dialog = false }) { Text(tr("Добавить","Add"), color = Gold) } },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(value = draft, onValueChange = { draft = it }, singleLine = true, label = { Text(tr("Название","Title")) })
+                        OutlinedTextField(value = draftCategory, onValueChange = { draftCategory = it.take(24) }, singleLine = true, label = { Text(tr("Категория","Category")) })
+                        Text(tr("Приоритет","Priority"), color = TextMuted, fontSize = 12.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf("Low","Normal","High").forEach { value ->
+                                FilterChip(selected = draftPriority == value, onClick = { draftPriority = value }, label = { Text(tr(when(value){"Low"->"Низкий";"High"->"Высокий";else->"Обычный"},value)) })
+                            }
+                        }
+                        OutlinedTextField(value = draftDueDate, onValueChange = { v -> draftDueDate = v.filter { it.isDigit() || it == '-' }.take(10) }, singleLine = true, label = { Text(tr("Срок (ГГГГ-ММ-ДД)","Due date (YYYY-MM-DD)")) }, placeholder = { Text("2026-12-31") })
+                        if (addKind == "habit") {
+                            Text(tr("Повторение","Repeat"), color = TextMuted, fontSize = 12.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                listOf("Daily","Weekdays","Weekly").forEach { value ->
+                                    FilterChip(selected = draftRecurrence == value, onClick = { draftRecurrence = value }, label = { Text(tr(when(value){"Daily"->"Ежедневно";"Weekdays"->"Будни";else->"Еженедельно"},value)) })
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = {
+                    val validDate = draftDueDate.isBlank() || runCatching { java.time.LocalDate.parse(draftDueDate); true }.getOrDefault(false)
+                    if (draft.isNotBlank() && validDate) {
+                        entries = entries + Entry(System.currentTimeMillis(), draft.trim(), false, addKind, draftCategory.ifBlank { "Personal" }, draftPriority, draftDueDate, if (addKind == "habit") draftRecurrence else "None")
+                        persist(entries)
+                    }
+                    dialog = false
+                }) { Text(tr("Добавить","Add"), color = Gold) } },
                 dismissButton = { TextButton(onClick = { dialog = false }) { Text(tr("Отмена","Cancel"), color = TextMuted) } })
         }
     }
@@ -241,7 +272,7 @@ private fun Arcana(context: Context) {
             val dates = habitHistory[e.id].orEmpty()
             val streak = currentStreak(dates)
             Row(Modifier.fillMaxWidth().padding(start = 44.dp, end = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("Серия: $streak дн.","Streak: $streak days"), color = Violet, fontSize = 10.sp)
+                Text(tr("Серия: $streak дн. · ${e.recurrence}","Streak: $streak days · ${e.recurrence}"), color = Violet, fontSize = 10.sp)
                 Text(tr("Выполнено: ${dates.size} дней","Completed: ${dates.size} days"), color = TextMuted, fontSize = 10.sp)
             }
         }
@@ -361,7 +392,11 @@ private fun EntryRow(e: Entry, tr: (String,String)->String, onClick: ()->Unit, o
         )
         Spacer(Modifier.width(10.dp))
         Text(e.title, color = if (e.done) TextMuted else TextMain, modifier = Modifier.weight(1f))
-        Text(if (e.done) "✓" else if (e.kind == "quest") "+20 XP" else "+10 XP", color = Gold, fontSize = 11.sp)
+        Column(horizontalAlignment = Alignment.End) {
+            Text(if (e.done) "✓" else if (e.kind == "quest") "+20 XP" else "+10 XP", color = Gold, fontSize = 11.sp)
+            if (e.dueDate.isNotBlank()) Text(e.dueDate, color = TextMuted, fontSize = 9.sp)
+            Text(tr(when(e.priority){"High"->"Высокий";"Low"->"Низкий";else->"Обычный"},e.priority), color = if(e.priority=="High") Color(0xFFE28B83) else TextMuted, fontSize = 9.sp)
+        }
         IconButton(onClick = { confirmDelete = true }) {
             Icon(Icons.Rounded.DeleteOutline, tr("Удалить","Delete"), tint = TextMuted)
         }
@@ -414,5 +449,5 @@ private fun currentStreak(dates: List<String>): Int {
     return streak
 }
 
-private fun readEntries(p: android.content.SharedPreferences): List<Entry> = try { val a = JSONArray(p.getString("entries", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Entry(o.getLong("id"), o.getString("title"), o.optBoolean("done"), o.optString("kind","task")) } } catch (_: Exception) { emptyList() }
-private fun writeEntries(entries: List<Entry>): String { val a = JSONArray(); entries.forEach { a.put(JSONObject().put("id",it.id).put("title",it.title).put("done",it.done).put("kind",it.kind)) }; return a.toString() }
+private fun readEntries(p: android.content.SharedPreferences): List<Entry> = try { val a = JSONArray(p.getString("entries", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Entry(o.getLong("id"), o.getString("title"), o.optBoolean("done"), o.optString("kind","task"), o.optString("category","Personal"), o.optString("priority","Normal"), o.optString("dueDate",""), o.optString("recurrence","None")) } } catch (_: Exception) { emptyList() }
+private fun writeEntries(entries: List<Entry>): String { val a = JSONArray(); entries.forEach { a.put(JSONObject().put("id",it.id).put("title",it.title).put("done",it.done).put("kind",it.kind).put("category",it.category).put("priority",it.priority).put("dueDate",it.dueDate).put("recurrence",it.recurrence)) }; return a.toString() }
