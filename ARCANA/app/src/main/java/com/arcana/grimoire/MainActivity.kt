@@ -265,6 +265,57 @@ private fun Arcana(context: Context) {
     }
 }
 
+
+@Composable
+private fun SceneBanner(kind: String, heading: String, caption: String) {
+    val shape=RoundedCornerShape(22.dp)
+    Box(Modifier.fillMaxWidth().height(190.dp).clip(shape).background(
+        Brush.verticalGradient(listOf(Color(0xFF51405F),Color(0xFF30243F),Color(0xFF171426))),shape
+    ).border(1.dp,Color(0xFF9A7B9C),shape)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w=size.width; val h=size.height
+            drawCircle(Color(0xFFEFCE91).copy(alpha=.85f),radius=h*.22f,center=androidx.compose.ui.geometry.Offset(w*.78f,h*.34f))
+            drawCircle(Color(0xFFEFCE91).copy(alpha=.12f),radius=h*.31f,center=androidx.compose.ui.geometry.Offset(w*.78f,h*.34f))
+            val ridge=androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f,h*.78f); lineTo(w*.18f,h*.43f); lineTo(w*.32f,h*.68f); lineTo(w*.52f,h*.38f); lineTo(w*.73f,h*.75f); lineTo(w,h*.48f); lineTo(w,h); lineTo(0f,h); close()
+            }
+            drawPath(ridge,Color(0xFF786181).copy(alpha=.82f))
+            val foreground=androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f,h*.88f); lineTo(w*.28f,h*.68f); lineTo(w*.48f,h*.83f); lineTo(w*.72f,h*.63f); lineTo(w,h*.82f); lineTo(w,h); lineTo(0f,h); close()
+            }
+            drawPath(foreground,Color(0xFF211A31))
+            when(kind) {
+                "world" -> {
+                    drawLine(Color(0xFFE5C48B),androidx.compose.ui.geometry.Offset(w*.08f,h*.89f),androidx.compose.ui.geometry.Offset(w*.77f,h*.70f),strokeWidth=5f)
+                    for(i in 0..4) drawCircle(Color(0xFFFFE0A2),radius=4f,center=androidx.compose.ui.geometry.Offset(w*(.12f+i*.15f),h*(.88f-i*.038f)))
+                }
+                "hero" -> {
+                    drawCircle(Color(0xFFB99ACD),radius=h*.18f,center=androidx.compose.ui.geometry.Offset(w*.78f,h*.69f))
+                    drawCircle(Color(0xFF33243F),radius=h*.135f,center=androidx.compose.ui.geometry.Offset(w*.78f,h*.72f))
+                    drawCircle(Color(0xFFFFE5AA),radius=8f,center=androidx.compose.ui.geometry.Offset(w*.78f,h*.52f))
+                }
+                "sanctum" -> {
+                    drawRect(Color(0xFF21182D),topLeft=androidx.compose.ui.geometry.Offset(w*.72f,h*.47f),size=androidx.compose.ui.geometry.Size(w*.12f,h*.49f))
+                    val roof=androidx.compose.ui.graphics.Path().apply { moveTo(w*.68f,h*.49f); lineTo(w*.78f,h*.25f); lineTo(w*.88f,h*.49f); close() }
+                    drawPath(roof,Color(0xFF171222))
+                    drawCircle(Color(0xFFFFD98D),radius=5f,center=androidx.compose.ui.geometry.Offset(w*.78f,h*.64f))
+                }
+                else -> {
+                    for(i in 0..5) drawCircle(Color(0xFFFFE1A3).copy(alpha=.8f),radius=2.5f,center=androidx.compose.ui.geometry.Offset(w*(.12f+i*.12f),h*(.22f+(i%2)*.13f)))
+                }
+            }
+        }
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xD9141020),Color(0x60141020),Color(0x08141020)))))
+        Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(.76f).padding(start=18.dp,top=10.dp,bottom=10.dp)) {
+            Text("✦  ARCANA  ✦",color=Color(0xFFFFDFA7),fontSize=9.sp,letterSpacing=2.sp,fontWeight=FontWeight.Bold)
+            Spacer(Modifier.height(9.dp))
+            Text(heading,color=Color(0xFFFFF0D8),fontSize=15.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
+            Spacer(Modifier.height(7.dp))
+            Text(caption,color=Color(0xFFE0D4E5),fontSize=10.sp,lineHeight=15.sp)
+        }
+    }
+}
+
 @Composable
 private fun ArcanaIllustratedHeader(tr: (String,String)->String, hero: String, level: Int, xp: Int) {
     val shape = RoundedCornerShape(26.dp)
@@ -403,6 +454,7 @@ private fun GoalSection(tr: (String,String)->String, goals: List<Goal>, onChange
     val habitHistory = activityHistory
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Title(tr("ГРИМУАР","JOURNAL"), tr("Записи и привычки","Notes & habits")) }
+        item { SceneBanner("journal", tr("АРХИВ ПАМЯТИ","ARCHIVE OF MEMORIES"), tr("Собирай мысли, отмечай открытия и наблюдай за ритмом своих дней.","Gather thoughts, record discoveries and follow the rhythm of your days.")) }
         item { CardBox { Text(tr("ЛИЧНЫЕ ЗАПИСИ","PERSONAL NOTES"), color = Gold, fontSize = 10.sp, letterSpacing = 2.sp); OutlinedTextField(value = notes, onValueChange = onNotes, modifier = Modifier.fillMaxWidth().heightIn(min = 130.dp), placeholder = { Text(tr("Запиши мысли, идеи и открытия...","Capture thoughts, ideas and discoveries...")) }) } }
         item { CalendarAndAnalytics(tr, entries, activityHistory) }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(tr("ПРИВЫЧКИ","HABITS"), color = TextMain, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Новая","New"), color = Gold) } } }
@@ -512,11 +564,7 @@ private fun CalendarAndAnalytics(tr: (String,String)->String, entries: List<Entr
 @Composable private fun World(tr: (String,String)->String, quests: List<Entry>, onAdd: ()->Unit, onComplete: (Entry)->Unit, onRemove: (Entry)->Unit, steps: Int, worldMeters: Long) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         item { Title(tr("АТЛАС МИРОВ","WORLD ATLAS"), tr("Путь начинается здесь","Your journey begins here")) }
-        item { CardBox {
-            Icon(Icons.Rounded.Explore, null, tint = Gold, modifier = Modifier.size(34.dp))
-            Text("THE SHATTERED ATLAS", color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-            Text(tr("Осколки древнего атласа ждут исследователя. Выполняй квесты, чтобы продвигаться по своему пути.","Fragments of an ancient atlas await. Complete quests to advance your journey."), color = TextMuted, fontSize = 12.sp)
-        } }
+        item { SceneBanner("world", tr("ЗА ПРЕДЕЛАМИ КАРТЫ","BEYOND THE KNOWN MAP"), tr("Твои шаги становятся дорогами. Каждая выполненная цель открывает новые главы пути.","Your steps become roads. Every completed goal opens a new chapter of the journey.")) }
         item { CardBox {
             Text(tr("ПУТЬ ПО КАРТЕ","MAP PROGRESS"), color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Text("%.2f km".format(worldMeters / 1000.0), color = TextMain, fontSize = 28.sp, fontWeight = FontWeight.Bold)
@@ -535,13 +583,19 @@ private fun CalendarAndAnalytics(tr: (String,String)->String, entries: List<Entr
     var name by remember(hero) { mutableStateOf(hero) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Title(tr("ПЕРСОНАЖ","CHARACTER"), tr("Твой путь силы","Your path of power")) }
+        item { SceneBanner("hero", tr("ХРАНИТЕЛЬ ИСКРЫ","KEEPER OF THE SPARK"), tr("Сила растёт из маленьких ежедневных решений. Продолжай свой путь.","Strength grows from small daily choices. Keep shaping your path.")) }
         item { CardBox {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(104.dp).background(Raised, CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Person, null, tint = Gold, modifier = Modifier.size(62.dp)) }
-                Text(hero, color = TextMain, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                Text(tr("Странник арканы","Arcane Wanderer"), color = Violet)
-                Text(tr("Уровень","Level") + " $level  •  $xp XP", color = Gold, fontSize = 12.sp)
-            } }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Box(Modifier.size(92.dp).background(Brush.radialGradient(listOf(Color(0xFF8B6B9E),Color(0xFF30233F),Color(0xFF1A1426))),CircleShape).border(2.dp,Color(0xFFD8B77A),CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.AutoAwesome, null, tint = Color(0xFFFFE6B0), modifier = Modifier.size(50.dp))
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(hero, color = TextMain, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text(tr("Странник арканы","Arcane Wanderer"), color = Violet)
+                    Text(tr("Уровень","Level") + " $level  •  $xp XP", color = Gold, fontSize = 12.sp)
+                    LinearProgressIndicator(progress={ (xp%100)/100f },modifier=Modifier.fillMaxWidth(),color=Gold,trackColor=Raised)
+                }
+            }
         } }
         item { CardBox {
             Text(tr("ИМЯ ПЕРСОНАЖА","CHARACTER NAME"), color = Gold, fontSize = 10.sp)
@@ -556,9 +610,13 @@ private fun CalendarAndAnalytics(tr: (String,String)->String, entries: List<Entr
 @Composable private fun Sanctum(tr: (String,String)->String, mana: Int, onRestore: ()->Unit, soundEffectsOn: Boolean, onSoundEffectsChange: (Boolean)->Unit, workshop: String, onExportBackup: ()->Unit, onImportBackup: ()->Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         item { Title(tr("САНКТУМ","SANCTUM"), tr("Башня мага","The mage's tower")) }
+        item { SceneBanner("sanctum", tr("ТИХАЯ ГАВАНЬ","A HAVEN OF YOUR OWN"), tr("Здесь можно восстановить силы, хранить открытия и готовиться к новым приключениям.","Rest, keep your discoveries and prepare for new adventures here.")) }
         item { CardBox {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Castle, null, tint = Gold, modifier = Modifier.size(76.dp)) }
-            Text(tr("ТВОЯ БАШНЯ","YOUR TOWER"), color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(58.dp).background(Brush.radialGradient(listOf(Color(0xFF85659B),Color(0xFF30233F))),CircleShape),contentAlignment=Alignment.Center) { Icon(Icons.Rounded.Castle,null,tint=Color(0xFFFFE3A7),modifier=Modifier.size(36.dp)) }
+                Column { Text(tr("ТВОЯ БАШНЯ","YOUR TOWER"), color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Text(tr("Место силы и вдохновения","A place of rest and inspiration"),color=TextMuted,fontSize=11.sp) }
+            }
             Text(tr("Место для отдыха, исследований и создания собственной истории.","A place to rest, research and shape your own story."), color = TextMuted, fontSize = 12.sp)
             Text(tr("Мана","Mana") + "  $mana / 100", color = Violet)
             LinearProgressIndicator(progress = { mana / 100f }, modifier = Modifier.fillMaxWidth(), color = Violet, trackColor = Raised)
