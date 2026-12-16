@@ -220,3 +220,7 @@ A dedicated portrait reference has been generated: chestnut-brown wavy-haired ma
 
 ### Hero concept reference — generated
 The dedicated hero portrait establishes the canonical brown-haired mage, purple-and-gold cloak, compass insignia, and violet-blue magic orb. Use it as the identity reference for future portraits and customization variants; do not treat it as separated or production-exported character layers.
+
+
+### Familiars concept reference — generated
+A dedicated companion-family reference has been generated with a snowy owl, russet fox, small violet-blue dragon, and woodland spirit. Use the same painterly light and accessory language across companion portraits; individual transparent sprites, poses, and progression stages remain future production work.
