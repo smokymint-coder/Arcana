@@ -1,6 +1,8 @@
 package com.arcana.grimoire
 
 import android.content.Context
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -59,6 +61,11 @@ private fun Arcana(context: Context) {
     val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
     var manualSteps by remember { mutableIntStateOf(p.getInt("manualSteps:" + todayKey, 0)) }
     var worldMeters by remember { mutableLongStateOf(p.getLong("worldMeters", 0L)) }
+    var soundEffectsOn by remember { mutableStateOf(p.getBoolean("soundEffectsOn", true)) }
+    val sound = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 45) }
+    DisposableEffect(sound) { onDispose { sound.release() } }
+    fun playUiSound() { if (soundEffectsOn) sound.startTone(ToneGenerator.TONE_PROP_ACK, 90) }
+    fun playRewardSound() { if (soundEffectsOn) sound.startTone(ToneGenerator.TONE_PROP_BEEP2, 150) }
     val tr: (String, String) -> String = { a, b -> if (ru) a else b }
     val level = xp / 100 + 1
     fun persist(list: List<Entry>) { p.edit().putString("entries", writeEntries(list)).apply() }
@@ -66,8 +73,10 @@ private fun Arcana(context: Context) {
     fun toggleEntry(e: Entry) {
         entries = entries.map { if (it.id == e.id) it.copy(done = !it.done) else it }
         persist(entries)
+        playUiSound()
         val reward = when (e.kind) { "habit" -> 5; "quest" -> 20; else -> 10 }
         award(if (e.done) -reward else reward)
+        if (!e.done) playRewardSound()
     }
 
     LaunchedEffect(focusStart) {
@@ -103,11 +112,11 @@ private fun Arcana(context: Context) {
                     0 -> Today(tr, hero, level, xp, entries, focusRemaining, focusStart > 0L, manualSteps, onManualSteps = { stepsDialog = true; stepsDraft = manualSteps.toString() },
                         onToggle = { e -> toggleEntry(e) },
                         onAdd = { addKind = "task"; draft = ""; dialog = true },
-                        onFocus = { if (focusStart == 0L) { focusStart = System.currentTimeMillis(); p.edit().putLong("focusStart", focusStart).apply() } else { focusStart = 0L; p.edit().putLong("focusStart", 0L).apply() } })
+                        onFocus = { playUiSound(); if (focusStart == 0L) { focusStart = System.currentTimeMillis(); p.edit().putLong("focusStart", focusStart).apply() } else { focusStart = 0L; p.edit().putLong("focusStart", 0L).apply() } })
                     1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, onToggle = { e -> toggleEntry(e) }, onAdd = { addKind = "habit"; draft = ""; dialog = true })
                     2 -> World(tr, entries.filter { it.kind == "quest" }, { addKind = "quest"; draft = ""; dialog = true }, onComplete = { e -> toggleEntry(e) }, steps = manualSteps, worldMeters = worldMeters)
                     3 -> Character(tr, hero, { hero = it; p.edit().putString("hero", it).apply() }, level, xp, mana)
-                    else -> Sanctum(tr, mana, { mana = (mana + 10).coerceAtMost(100); p.edit().putInt("mana", mana).apply() }, tr("Мастерская","Workshop"))
+                    else -> Sanctum(tr, mana, { mana = (mana + 10).coerceAtMost(100); p.edit().putInt("mana", mana).apply() }, soundEffectsOn, { soundEffectsOn = it; p.edit().putBoolean("soundEffectsOn", it).apply(); if (it) sound.startTone(ToneGenerator.TONE_PROP_ACK, 90) }, tr("Мастерская","Workshop"))
                 }
             }
         }
@@ -140,6 +149,7 @@ private fun Arcana(context: Context) {
                             val newMilestones = newMax / 1000
                             if (newMilestones > oldMilestones) award((newMilestones - oldMilestones) * 10)
                             manualSteps = updated
+                            if (newMilestones > oldMilestones) playRewardSound() else playUiSound()
                             p.edit().putInt("manualSteps:" + todayKey, updated)
                                 .putInt(maxKey, newMax)
                                 .putLong("worldMeters", worldMeters)
@@ -259,7 +269,7 @@ private fun Arcana(context: Context) {
     }
 }
 
-@Composable private fun Sanctum(tr: (String,String)->String, mana: Int, onRestore: ()->Unit, workshop: String) {
+@Composable private fun Sanctum(tr: (String,String)->String, mana: Int, onRestore: ()->Unit, soundEffectsOn: Boolean, onSoundEffectsChange: (Boolean)->Unit, workshop: String) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         item { Title(tr("САНКТУМ","SANCTUM"), tr("Башня мага","The mage's tower")) }
         item { CardBox {
@@ -269,6 +279,14 @@ private fun Arcana(context: Context) {
             Text(tr("Мана","Mana") + "  $mana / 100", color = Violet)
             LinearProgressIndicator(progress = { mana / 100f }, modifier = Modifier.fillMaxWidth(), color = Violet, trackColor = Raised)
             OutlinedButton(onClick = onRestore) { Text(tr("Восстановить 10 маны","Restore 10 mana"), color = Gold) }
+        } }
+        item { CardBox {
+            Text(tr("ЗВУКОВОЕ ОФОРМЛЕНИЕ","SOUND SETTINGS"), color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f)) { Text(tr("Звуковые эффекты","Sound effects"), color = TextMain); Text(tr("Награды, отметки и взаимодействия","Rewards, check-ins and interactions"), color = TextMuted, fontSize = 11.sp) }
+                Switch(checked = soundEffectsOn, onCheckedChange = onSoundEffectsChange)
+            }
+            Text(tr("Фоновая музыка появится в следующем этапе. Её можно будет отключать отдельно.","Ambient music will be added in a later stage, with its own separate control."), color = TextMuted, fontSize = 11.sp)
         } }
         item { Text(tr("КОМНАТЫ","ROOMS"), color = TextMain, fontWeight = FontWeight.Bold) }
         item { listOf(Icons.Rounded.MenuBook to tr("Библиотека","Library"), Icons.Rounded.Science to tr("Лаборатория","Laboratory"), Icons.Rounded.Visibility to tr("Обсерватория","Observatory"), Icons.Rounded.Inventory2 to tr("Сокровищница","Treasury"), Icons.Rounded.LocalFlorist to tr("Сад фамильяров","Familiar garden")).forEach { (ic, label) -> Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(15.dp), verticalAlignment = Alignment.CenterVertically) { Icon(ic, null, tint = Gold); Spacer(Modifier.width(12.dp)); Text(label, color = TextMain); Spacer(Modifier.weight(1f)); Icon(Icons.Rounded.LockOpen, null, tint = TextMuted) }; Spacer(Modifier.height(7.dp)) } }
