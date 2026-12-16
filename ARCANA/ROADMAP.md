@@ -108,3 +108,12 @@ The first playable RPG foundation is now connected to the Character and World ta
 
 ## Life Tracker implementation note
 Habit completions are recorded as date-keyed history in local preferences, independently of the current checked/unchecked state. The Journal displays completion totals, schedule-aware streaks (daily, weekdays, weekly), a monthly calendar highlighting days with at least one habit completion, and overview counts. Tasks, habits, and quests can store a category, priority, and optional due date at creation. The Journal calendar now includes due dates and recorded activity for all entry types, selectable-day agenda, and initial weekly/monthly summaries. Measurable goals and local JSON backup/restore have been added. Notifications, custom tracker types, advanced analytics, and expanded scheduling remain outstanding pending build and device validation.
+
+
+## Design progress update
+- [x] Record user approval of the overall visual direction and five-screen concept.
+- [x] Add individual art-direction briefs for Journal, World, Character, and Sanctum to `DESIGN_MOCKUPS.md`.
+- [x] Expand the reusable illustration and icon asset briefs in `DESIGN_ASSET_PLAN.md`.
+- [ ] Create separate high-fidelity mockup images for each of the four remaining screens and refine Today at production dimensions.
+- [ ] Produce the original reusable illustration and UI asset library.
+- [ ] Complete small-screen RU/EN visual QA and accessibility review.
