@@ -82,7 +82,8 @@ A world shaped by your actions.
 - [x] Define shared draft color tokens, typography direction, component language, responsive rules, brand identity, and visual QA criteria.
 - [x] Add the visual asset inventory and production sequence in `DESIGN_ASSET_PLAN.md`.
 - [x] Create a unified five-screen concept showcase for design discussion; it is a visual reference, not an implemented UI.
-- [ ] Create separate screen-by-screen high-fidelity mockups and original painterly fantasy assets / illustrated environments; keep cartoon influence elegant and avoid anime/manga conventions.
+- [x] Specify detailed screen-by-screen mockup layouts and interaction states for all five destinations in `DESIGN_MOCKUPS.md`.
+- [ ] Create separate high-fidelity visual mockups for Journal, World, Character, and Sanctum, then refine Today; produce original painterly fantasy assets / illustrated environments; keep cartoon influence elegant and avoid anime/manga conventions.
 - [x] Define and document the approved art direction in `VISUAL_ART_DIRECTION.md`.
 - [x] Begin UI polish with layered fantasy card surfaces and ornamental section headers.
 - [ ] Original visual assets, illustrations, animation, and accessibility pass.
