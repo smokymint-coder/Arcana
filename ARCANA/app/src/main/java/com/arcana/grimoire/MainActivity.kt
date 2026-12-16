@@ -1,0 +1,215 @@
+package com.arcana.grimoire
+
+import android.content.Context
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import org.json.JSONArray
+import org.json.JSONObject
+
+private val Ink = Color(0xFF100D1B)
+private val Panel = Color(0xFF1D192B)
+private val Raised = Color(0xFF2A2440)
+private val Gold = Color(0xFFD2B477)
+private val Violet = Color(0xFFB8A2E8)
+private val TextMain = Color(0xFFF2EDE3)
+private val TextMuted = Color(0xFFAAA2B8)
+
+data class Entry(val id: Long, val title: String, val done: Boolean = false, val kind: String = "task")
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContent { Arcana(this) } }
+}
+
+@Composable
+private fun Arcana(context: Context) {
+    val p = remember { context.getSharedPreferences("arcana_v2", Context.MODE_PRIVATE) }
+    var ru by remember { mutableStateOf(p.getBoolean("ru", true)) }
+    var tab by remember { mutableIntStateOf(0) }
+    var hero by remember { mutableStateOf(p.getString("hero", "Aether") ?: "Aether") }
+    var xp by remember { mutableIntStateOf(p.getInt("xp", 0)) }
+    var mana by remember { mutableIntStateOf(p.getInt("mana", 100)) }
+    var entries by remember { mutableStateOf(readEntries(p)) }
+    var notes by remember { mutableStateOf(p.getString("notes", "") ?: "") }
+    var addKind by remember { mutableStateOf("task") }
+    var dialog by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf("") }
+    var focusMinutes by remember { mutableIntStateOf(p.getInt("focus", 25)) }
+    var focusStart by remember { mutableLongStateOf(p.getLong("focusStart", 0L)) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val tr: (String, String) -> String = { a, b -> if (ru) a else b }
+    val level = xp / 100 + 1
+    fun persist(list: List<Entry>) { p.edit().putString("entries", writeEntries(list)).apply() }
+    fun award(amount: Int) { xp += amount; p.edit().putInt("xp", xp).apply() }
+
+    LaunchedEffect(focusStart) {
+        while (focusStart > 0L) { now = System.currentTimeMillis(); delay(1000) }
+    }
+    val focusRemaining = if (focusStart > 0L) (focusMinutes * 60 - ((now - focusStart) / 1000).toInt()).coerceAtLeast(0) else focusMinutes * 60
+    LaunchedEffect(focusRemaining) {
+        if (focusStart > 0L && focusRemaining == 0) {
+            focusStart = 0L; p.edit().putLong("focusStart", 0L).apply(); award(25)
+        }
+    }
+
+    MaterialTheme(colorScheme = darkColorScheme(primary = Gold, secondary = Violet, background = Ink, surface = Panel, onSurface = TextMain)) {
+        Scaffold(containerColor = Ink, bottomBar = {
+            NavigationBar(containerColor = Panel) {
+                val labels = listOf(tr("Сегодня","Today"), tr("Гримуар","Journal"), tr("Мир","World"), tr("Герой","Hero"), tr("Башня","Sanctum"))
+                val icons = listOf(Icons.Rounded.Today, Icons.Rounded.MenuBook, Icons.Rounded.Explore, Icons.Rounded.Person, Icons.Rounded.Castle)
+                labels.forEachIndexed { i, label ->
+                    NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(icons[i], null) }, label = { Text(label, fontSize = 10.sp) },
+                        colors = NavigationBarItemDefaults.colors(selectedIconColor = Gold, selectedTextColor = Gold, indicatorColor = Raised, unselectedIconColor = TextMuted, unselectedTextColor = TextMuted))
+                }
+            }
+        }) { pad ->
+            Column(Modifier.fillMaxSize().padding(pad)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column {
+                        Text("ARCANA", color = Gold, fontWeight = FontWeight.Black, letterSpacing = 4.sp, fontSize = 18.sp)
+                        Text("THE LIVING GRIMOIRE", color = TextMuted, letterSpacing = 2.sp, fontSize = 9.sp)
+                    }
+                    TextButton(onClick = { ru = !ru; p.edit().putBoolean("ru", ru).apply() }) { Text(if (ru) "RU / EN" else "EN / RU", color = Gold) }
+                }
+                when (tab) {
+                    0 -> Today(tr, hero, level, xp, entries, focusRemaining, focusStart > 0L,
+                        onToggle = { e -> entries = entries.map { if (it.id == e.id) it.copy(done = !it.done) else it }; persist(entries); if (!e.done) award(if (e.kind == "habit") 5 else 10) },
+                        onAdd = { addKind = "task"; draft = ""; dialog = true },
+                        onFocus = { if (focusStart == 0L) { focusStart = System.currentTimeMillis(); p.edit().putLong("focusStart", focusStart).apply() } else { focusStart = 0L; p.edit().putLong("focusStart", 0L).apply() } })
+                    1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, { addKind = "habit"; draft = ""; dialog = true })
+                    2 -> World(tr, entries.filter { it.kind == "quest" }, { addKind = "quest"; draft = ""; dialog = true }, onComplete = { e -> entries = entries.map { if (it.id == e.id) it.copy(done = !it.done) else it }; persist(entries); if (!e.done) award(20) })
+                    3 -> Character(tr, hero, { hero = it; p.edit().putString("hero", it).apply() }, level, xp, mana)
+                    else -> Sanctum(tr, mana, { mana = (mana + 10).coerceAtMost(100); p.edit().putInt("mana", mana).apply() }, tr("Мастерская","Workshop"))
+                }
+            }
+        }
+        if (dialog) {
+            AlertDialog(onDismissRequest = { dialog = false }, containerColor = Panel,
+                title = { Text(when(addKind) { "habit" -> tr("Новая привычка","New habit"); "quest" -> tr("Новый квест","New quest"); else -> tr("Новая задача","New task") }, color = TextMain) },
+                text = { OutlinedTextField(value = draft, onValueChange = { draft = it }, singleLine = true, label = { Text(tr("Название","Title")) }) },
+                confirmButton = { TextButton(onClick = { if (draft.isNotBlank()) { entries = entries + Entry(System.currentTimeMillis(), draft.trim(), false, addKind); persist(entries) }; dialog = false }) { Text(tr("Добавить","Add"), color = Gold) } },
+                dismissButton = { TextButton(onClick = { dialog = false }) { Text(tr("Отмена","Cancel"), color = TextMuted) } })
+        }
+    }
+}
+
+@Composable private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, remaining: Int, running: Boolean, onToggle: (Entry)->Unit, onAdd: ()->Unit, onFocus: ()->Unit) {
+    val tasks = entries.filter { it.kind != "quest" }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"), color = TextMuted, letterSpacing = 2.sp, fontSize = 10.sp) }
+        item { CardBox {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(54.dp).background(Raised, CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.AutoAwesome, null, tint = Gold, modifier = Modifier.size(30.dp)) }
+                Spacer(Modifier.width(14.dp)); Column { Text(tr("ДОБРО ПОЖАЛОВАТЬ","WELCOME BACK"), color = TextMuted, fontSize = 9.sp, letterSpacing = 2.sp); Text(hero, color = TextMain, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+            }
+            Spacer(Modifier.height(18.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(tr("Уровень","Level") + " $level", color = Gold); Text("${xp % 100} / 100 XP", color = TextMuted, fontSize = 12.sp) }
+            LinearProgressIndicator(progress = { (xp % 100) / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(7.dp), color = Gold, trackColor = Raised)
+            Text(tr("Каждое действие меняет этот мир.","Every action shapes this world."), color = TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+        } }
+        item { Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Stat(Modifier.weight(1f), tasks.count { it.done }.toString(), tr("ГОТОВО","DONE"))
+            Stat(Modifier.weight(1f), tasks.count { !it.done }.toString(), tr("АКТИВНО","ACTIVE"))
+            Stat(Modifier.weight(1f), entries.count { it.kind == "quest" }.toString(), tr("КВЕСТЫ","QUESTS"))
+        } }
+        item { CardBox {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column { Text(tr("ФОКУС","FOCUS"), color = TextMuted, fontSize = 10.sp, letterSpacing = 2.sp); Text("%02d:%02d".format(remaining / 60, remaining % 60), color = Gold, fontSize = 30.sp, fontWeight = FontWeight.Bold) }
+                Button(onClick = onFocus, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) { Icon(if (running) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, null); Text(if (running) tr("Стоп","Stop") else tr("Начать","Start")) }
+            }
+            Text(tr("Сессия фокуса приносит 25 XP.","Complete a focus session to earn 25 XP."), color = TextMuted, fontSize = 11.sp)
+        } }
+        item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(tr("ПЛАН НА СЕГОДНЯ","TODAY'S PLAN"), color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Добавить","Add"), color = Gold) } } }
+        if (tasks.isEmpty()) item { Empty(tr("Добавь первую задачу или привычку.","Add your first task or habit.")) }
+        items(tasks, key = { it.id }) { e -> EntryRow(e, tr, { onToggle(e) }) }
+    }
+}
+
+@Composable private fun Journal(tr: (String,String)->String, notes: String, onNotes: (String)->Unit, habits: List<Entry>, onAdd: ()->Unit) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { Title(tr("ГРИМУАР","JOURNAL"), tr("Записи и привычки","Notes & habits")) }
+        item { CardBox { Text(tr("ЛИЧНЫЕ ЗАПИСИ","PERSONAL NOTES"), color = Gold, fontSize = 10.sp, letterSpacing = 2.sp); OutlinedTextField(value = notes, onValueChange = onNotes, modifier = Modifier.fillMaxWidth().heightIn(min = 130.dp), placeholder = { Text(tr("Запиши мысли, идеи и открытия...","Capture thoughts, ideas and discoveries...")) }) } }
+        item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(tr("ПРИВЫЧКИ","HABITS"), color = TextMain, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Новая","New"), color = Gold) } } }
+        if (habits.isEmpty()) item { Empty(tr("Создай привычку, чтобы отслеживать регулярность.","Create a habit to track consistency.")) }
+        items(habits, key = { it.id }) { e -> EntryRow(e, tr) {} }
+    }
+}
+
+@Composable private fun World(tr: (String,String)->String, quests: List<Entry>, onAdd: ()->Unit, onComplete: (Entry)->Unit) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        item { Title(tr("АТЛАС МИРОВ","WORLD ATLAS"), tr("Путь начинается здесь","Your journey begins here")) }
+        item { CardBox {
+            Icon(Icons.Rounded.Explore, null, tint = Gold, modifier = Modifier.size(34.dp))
+            Text("THE SHATTERED ATLAS", color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text(tr("Осколки древнего атласа ждут исследователя. Выполняй квесты, чтобы продвигаться по своему пути.","Fragments of an ancient atlas await. Complete quests to advance your journey."), color = TextMuted, fontSize = 12.sp)
+        } }
+        item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(tr("ТВОИ ЭКСПЕДИЦИИ","YOUR EXPEDITIONS"), color = TextMain, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Квест","Quest"), color = Gold) } } }
+        if (quests.isEmpty()) item { Empty(tr("Пока нет экспедиций. Создай свой первый квест.","No expeditions yet. Create your first quest.")) }
+        items(quests, key = { it.id }) { e -> EntryRow(e, tr) { onComplete(e) } }
+        item { Text(tr("Другие кампании: Город, забывший время • Завет Дикого корня • Академия пепла • Море звёзд","Other campaigns: The City That Forgot Time • Wildroot Covenant • Academy of Ashes • Sea of Stars"), color = TextMuted, fontSize = 11.sp) }
+    }
+}
+
+@Composable private fun Character(tr: (String,String)->String, hero: String, onHero: (String)->Unit, level: Int, xp: Int, mana: Int) {
+    var name by remember(hero) { mutableStateOf(hero) }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { Title(tr("ПЕРСОНАЖ","CHARACTER"), tr("Твой путь силы","Your path of power")) }
+        item { CardBox {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(104.dp).background(Raised, CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Person, null, tint = Gold, modifier = Modifier.size(62.dp)) }
+                Text(hero, color = TextMain, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Text(tr("Странник арканы","Arcane Wanderer"), color = Violet)
+                Text(tr("Уровень","Level") + " $level  •  $xp XP", color = Gold, fontSize = 12.sp)
+            } }
+        } }
+        item { CardBox {
+            Text(tr("ИМЯ ПЕРСОНАЖА","CHARACTER NAME"), color = Gold, fontSize = 10.sp)
+            OutlinedTextField(value = name, onValueChange = { name = it }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            Button(onClick = { if (name.isNotBlank()) onHero(name.trim()) }, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) { Text(tr("Сохранить","Save")) }
+        } }
+        item { Text(tr("ШКОЛЫ РАЗВИТИЯ","DISCIPLINES"), color = TextMain, fontWeight = FontWeight.Bold) }
+        item { listOf("Arcana" to tr("Магия и заклинания","Magic & spells"), "Alchemy" to tr("Алхимия и рецепты","Alchemy & recipes"), "Exploration" to tr("Исследование мира","World exploration"), "Wisdom" to tr("Знания и рефлексия","Knowledge & reflection"), "Crafting" to tr("Создание предметов","Item crafting")).forEach { (n,d) -> Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Rounded.AutoAwesome, null, tint = Gold); Spacer(Modifier.width(12.dp)); Column { Text(n, color = TextMain, fontWeight = FontWeight.SemiBold); Text(d, color = TextMuted, fontSize = 11.sp) } } } }
+    }
+}
+
+@Composable private fun Sanctum(tr: (String,String)->String, mana: Int, onRestore: ()->Unit, workshop: String) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        item { Title(tr("САНКТУМ","SANCTUM"), tr("Башня мага","The mage's tower")) }
+        item { CardBox {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Castle, null, tint = Gold, modifier = Modifier.size(76.dp)) }
+            Text(tr("ТВОЯ БАШНЯ","YOUR TOWER"), color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text(tr("Место для отдыха, исследований и создания собственной истории.","A place to rest, research and shape your own story."), color = TextMuted, fontSize = 12.sp)
+            Text(tr("Мана","Mana") + "  $mana / 100", color = Violet)
+            LinearProgressIndicator(progress = { mana / 100f }, modifier = Modifier.fillMaxWidth(), color = Violet, trackColor = Raised)
+            OutlinedButton(onClick = onRestore) { Text(tr("Восстановить 10 маны","Restore 10 mana"), color = Gold) }
+        } }
+        item { Text(tr("КОМНАТЫ","ROOMS"), color = TextMain, fontWeight = FontWeight.Bold) }
+        item { listOf(Icons.Rounded.MenuBook to tr("Библиотека","Library"), Icons.Rounded.Science to tr("Лаборатория","Laboratory"), Icons.Rounded.Visibility to tr("Обсерватория","Observatory"), Icons.Rounded.Inventory2 to tr("Сокровищница","Treasury"), Icons.Rounded.LocalFlorist to tr("Сад фамильяров","Familiar garden")).forEach { (ic, label) -> Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(15.dp), verticalAlignment = Alignment.CenterVertically) { Icon(ic, null, tint = Gold); Spacer(Modifier.width(12.dp)); Text(label, color = TextMain); Spacer(Modifier.weight(1f)); Icon(Icons.Rounded.LockOpen, null, tint = TextMuted) }; Spacer(Modifier.height(7.dp)) } }
+        item { Text(tr("Следующие системы расширения: крафт, алхимические рецепты, артефакты и питомцы.","Next systems: crafting, alchemy recipes, artifacts and familiars."), color = TextMuted, fontSize = 11.sp) }
+    }
+}
+
+@Composable private fun CardBox(content: @Composable ColumnScope.()->Unit) { Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(20.dp)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp), content = content) }
+@Composable private fun Stat(modifier: Modifier, value: String, label: String) { Column(modifier.background(Panel, RoundedCornerShape(15.dp)).padding(12.dp)) { Text(value, color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(label, color = TextMuted, fontSize = 8.sp, letterSpacing = 1.sp) } }
+@Composable private fun Title(kicker: String, heading: String) { Column(verticalArrangement = Arrangement.spacedBy(5.dp)) { Text(kicker, color = TextMuted, fontSize = 10.sp, letterSpacing = 2.sp); Text(heading, color = TextMain, fontSize = 25.sp, fontWeight = FontWeight.Bold) } }
+@Composable private fun Empty(message: String) { Box(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(15.dp)).padding(20.dp), contentAlignment = Alignment.Center) { Text(message, color = TextMuted, fontSize = 12.sp) } }
+@Composable private fun EntryRow(e: Entry, tr: (String,String)->String, onClick: ()->Unit) { Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).clickable { onClick() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) { Icon(if (e.kind == "habit") Icons.Rounded.Repeat else if (e.kind == "quest") Icons.Rounded.Explore else Icons.Rounded.CheckCircle, null, tint = Gold); Spacer(Modifier.width(10.dp)); Text(e.title, color = if (e.done) TextMuted else TextMain, modifier = Modifier.weight(1f)); Text(if (e.done) "✓" else if (e.kind == "quest") "+20 XP" else "+10 XP", color = Gold, fontSize = 11.sp) } }
+private fun readEntries(p: android.content.SharedPreferences): List<Entry> = try { val a = JSONArray(p.getString("entries", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Entry(o.getLong("id"), o.getString("title"), o.optBoolean("done"), o.optString("kind","task")) } } catch (_: Exception) { emptyList() }
+private fun writeEntries(entries: List<Entry>): String { val a = JSONArray(); entries.forEach { a.put(JSONObject().put("id",it.id).put("title",it.title).put("done",it.done).put("kind",it.kind)) }; return a.toString() }
