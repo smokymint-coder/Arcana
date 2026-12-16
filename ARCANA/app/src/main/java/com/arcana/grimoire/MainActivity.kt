@@ -38,6 +38,7 @@ private val TextMain = Color(0xFFF2EDE3)
 private val TextMuted = Color(0xFFAAA2B8)
 
 data class Entry(val id: Long, val title: String, val done: Boolean = false, val kind: String = "task", val category: String = "Personal", val priority: String = "Normal", val dueDate: String = "", val recurrence: String = "None")
+data class Goal(val id: Long, val title: String, val target: Int, val current: Int = 0, val unit: String = "times")
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContent { Arcana(this) } }
 }
@@ -52,6 +53,7 @@ private fun Arcana(context: Context) {
     var mana by remember { mutableIntStateOf(p.getInt("mana", 100)) }
     val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
     var entries by remember { mutableStateOf(readEntries(p).map { entry -> if (entry.kind == "habit" && p.getString("habitDoneDate:${entry.id}", "") != todayKey) entry.copy(done = false) else entry }) }
+    var goals by remember { mutableStateOf(readGoals(p)) }
     var notes by remember { mutableStateOf(p.getString("notes", "") ?: "") }
     var addKind by remember { mutableStateOf("task") }
     var dialog by remember { mutableStateOf(false) }
@@ -130,7 +132,7 @@ private fun Arcana(context: Context) {
                     TextButton(onClick = { ru = !ru; p.edit().putBoolean("ru", ru).apply() }) { Text(if (ru) "RU / EN" else "EN / RU", color = Gold) }
                 }
                 when (tab) {
-                    0 -> Today(tr, hero, level, xp, entries, focusRemaining, focusStart > 0L, manualSteps, onManualSteps = { stepsDialog = true; stepsDraft = manualSteps.toString() },
+                    0 -> Today(tr, hero, level, xp, entries, goals, onGoalsChange = { goals = it; p.edit().putString("goals", writeGoals(it)).apply() }, focusRemaining, focusStart > 0L, manualSteps, onManualSteps = { stepsDialog = true; stepsDraft = manualSteps.toString() },
                         onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) },
                         onAdd = { editingEntry = null; addKind = "task"; draft = ""; draftCategory = "Personal"; draftPriority = "Normal"; draftDueDate = ""; draftRecurrence = "None"; dialog = true }, onEdit = { editEntry(it) },
                         onFocus = { playUiSound(); if (focusStart == 0L) { focusStart = System.currentTimeMillis(); p.edit().putLong("focusStart", focusStart).apply() } else { focusStart = 0L; p.edit().putLong("focusStart", 0L).apply() } })
@@ -221,7 +223,7 @@ private fun Arcana(context: Context) {
     }
 }
 
-@Composable private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit, onFocus: ()->Unit) {
+@Composable private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, goals: List<Goal>, onGoalsChange: (List<Goal>)->Unit, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit, onFocus: ()->Unit) {
     val tasks = entries.filter { it.kind != "quest" }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"), color = TextMuted, letterSpacing = 2.sp, fontSize = 10.sp) }
@@ -240,6 +242,7 @@ private fun Arcana(context: Context) {
             Stat(Modifier.weight(1f), tasks.count { !it.done }.toString(), tr("АКТИВНО","ACTIVE"))
             Stat(Modifier.weight(1f), entries.count { it.kind == "quest" }.toString(), tr("КВЕСТЫ","QUESTS"))
         } }
+        item { GoalSection(tr, goals, onGoalsChange) }
         item { CardBox {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
@@ -263,6 +266,50 @@ private fun Arcana(context: Context) {
         if (tasks.isEmpty()) item { Empty(tr("Добавь первую задачу или привычку.","Add your first task or habit.")) }
         items(tasks, key = { it.id }) { e -> EntryRow(e, tr, { onToggle(e) }, { onRemove(e) }, { onEdit(e) }) }
     }
+}
+
+
+@Composable
+private fun GoalSection(tr: (String,String)->String, goals: List<Goal>, onChange: (List<Goal>)->Unit) {
+    var showDialog by remember { mutableStateOf(false) }
+    var title by remember { mutableStateOf("") }
+    var target by remember { mutableStateOf("10") }
+    var unit by remember { mutableStateOf("times") }
+    CardBox {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("МОИ ЦЕЛИ","MY GOALS"), color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            TextButton(onClick = { title = ""; target = "10"; unit = "times"; showDialog = true }) { Text("+ " + tr("Цель","Goal"), color = Gold) }
+        }
+        if (goals.isEmpty()) Text(tr("Добавь измеримую цель и отмечай прогресс.","Add a measurable goal and track your progress."), color = TextMuted, fontSize = 11.sp)
+        goals.forEach { goal ->
+            Column(Modifier.fillMaxWidth().background(Raised.copy(alpha = 0.45f), RoundedCornerShape(12.dp)).padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(goal.title, color = TextMain, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Text("${goal.current} / ${goal.target} ${goal.unit}", color = TextMuted, fontSize = 10.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { onChange(goals.map { if (it.id == goal.id) it.copy(current = (it.current - 1).coerceAtLeast(0)) else it }) }, enabled = goal.current > 0) { Icon(Icons.Rounded.Remove, tr("Уменьшить","Decrease"), tint = Violet) }
+                        IconButton(onClick = { onChange(goals.map { if (it.id == goal.id) it.copy(current = (it.current + 1).coerceAtMost(it.target)) else it }) }, enabled = goal.current < goal.target) { Icon(Icons.Rounded.Add, tr("Увеличить","Increase"), tint = Gold) }
+                        IconButton(onClick = { onChange(goals.filterNot { it.id == goal.id }) }) { Icon(Icons.Rounded.DeleteOutline, tr("Удалить","Delete"), tint = TextMuted) }
+                    }
+                }
+                LinearProgressIndicator(progress = { (goal.current.toFloat() / goal.target.coerceAtLeast(1)).coerceIn(0f,1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Gold, trackColor = Panel)
+                if (goal.current >= goal.target) Text(tr("Цель достигнута!","Goal achieved!"), color = Gold, fontSize = 10.sp)
+            }
+        }
+    }
+    if (showDialog) AlertDialog(
+        onDismissRequest = { showDialog = false }, containerColor = Panel,
+        title = { Text(tr("Новая цель","New goal"), color = TextMain) },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(value = title, onValueChange = { title = it }, singleLine = true, label = { Text(tr("Название","Title")) })
+            OutlinedTextField(value = target, onValueChange = { target = it.filter(Char::isDigit).take(6) }, singleLine = true, label = { Text(tr("Целевое значение","Target")) })
+            OutlinedTextField(value = unit, onValueChange = { unit = it.take(16) }, singleLine = true, label = { Text(tr("Единица измерения","Unit")) })
+        } },
+        confirmButton = { TextButton(onClick = { val amount = target.toIntOrNull(); if (title.isNotBlank() && amount != null && amount > 0) { onChange(goals + Goal(System.currentTimeMillis(), title.trim(), amount, 0, unit.ifBlank { "times" })); showDialog = false } }) { Text(tr("Добавить","Add"), color = Gold) } },
+        dismissButton = { TextButton(onClick = { showDialog = false }) { Text(tr("Отмена","Cancel"), color = TextMuted) } }
+    )
 }
 
 @Composable private fun Journal(tr: (String,String)->String, notes: String, onNotes: (String)->Unit, entries: List<Entry>, activityHistory: Map<Long,List<String>>, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit) {
@@ -553,5 +600,7 @@ private fun currentStreak(dates: List<String>, recurrence: String = "Daily"): In
     return streak
 }
 
+private fun readGoals(p: android.content.SharedPreferences): List<Goal> = try { val a = JSONArray(p.getString("goals", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Goal(o.getLong("id"), o.getString("title"), o.optInt("target", 1).coerceAtLeast(1), o.optInt("current", 0).coerceAtLeast(0), o.optString("unit", "times")) } } catch (_: Exception) { emptyList() }
+private fun writeGoals(goals: List<Goal>): String { val a = JSONArray(); goals.forEach { a.put(JSONObject().put("id",it.id).put("title",it.title).put("target",it.target).put("current",it.current).put("unit",it.unit)) }; return a.toString() }
 private fun readEntries(p: android.content.SharedPreferences): List<Entry> = try { val a = JSONArray(p.getString("entries", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Entry(o.getLong("id"), o.getString("title"), o.optBoolean("done"), o.optString("kind","task"), o.optString("category","Personal"), o.optString("priority","Normal"), o.optString("dueDate",""), o.optString("recurrence","None")) } } catch (_: Exception) { emptyList() }
 private fun writeEntries(entries: List<Entry>): String { val a = JSONArray(); entries.forEach { a.put(JSONObject().put("id",it.id).put("title",it.title).put("done",it.done).put("kind",it.kind).put("category",it.category).put("priority",it.priority).put("dueDate",it.dueDate).put("recurrence",it.recurrence)) }; return a.toString() }
