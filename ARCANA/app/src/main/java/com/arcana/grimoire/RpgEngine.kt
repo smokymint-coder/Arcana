@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -259,15 +260,20 @@ internal fun RpgEngineScreen(
 }
 
 @Composable private fun RpgTitle(kicker:String,heading:String) {
-    Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
-        Text(kicker,color=Color(0xFFD2B477),fontSize=10.sp,letterSpacing=2.sp,fontWeight=FontWeight.Bold)
-        Text(heading,color=Color(0xFFF2EDE3),fontSize=25.sp,fontWeight=FontWeight.Bold)
+    Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xFF352941),Color(0xFF211B30),Color(0xFF30243D))),RoundedCornerShape(20.dp)).border(1.dp,Color(0xFF665477),RoundedCornerShape(20.dp)).padding(horizontal=18.dp,vertical=17.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.width(22.dp).height(1.dp).background(Color(0xFFD2B477)))
+            Text(kicker,color=Color(0xFFE0C48D),fontSize=9.sp,letterSpacing=2.2.sp,fontWeight=FontWeight.Bold)
+            Box(Modifier.width(22.dp).height(1.dp).background(Color(0xFFD2B477).copy(alpha=.55f)))
+        }
+        Text(heading,color=Color(0xFFFFF3DF),fontSize=25.sp,fontWeight=FontWeight.Bold)
+        Text("✦     ·     ✧     ·     ✦",color=Color(0xFFB69BCF),fontSize=12.sp,letterSpacing=3.sp)
     }
 }
 @Composable private fun RpgPanel(content:@Composable ColumnScope.()->Unit) {
-    Column(Modifier.fillMaxWidth().background(Color(0xFF211B30),RoundedCornerShape(18.dp)).border(1.dp,Color(0xFF514365),RoundedCornerShape(18.dp)).padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp),content=content)
+    Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF30263F),Color(0xFF211B30),Color(0xFF1C1828))),RoundedCornerShape(20.dp)).border(1.dp,Color(0xFF695779),RoundedCornerShape(20.dp)).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
 }
 @Composable private fun RpgMetric(label:String,value:String,modifier:Modifier) {
-    Column(modifier.background(Color(0xFF302840),RoundedCornerShape(12.dp)).padding(10.dp)) { Text(value,color=Color(0xFFD2B477),fontSize=18.sp,fontWeight=FontWeight.Bold);Text(label,color=Color(0xFFAAA2B8),fontSize=9.sp) }
+    Column(modifier.background(Brush.verticalGradient(listOf(Color(0xFF40334F),Color(0xFF292238))),RoundedCornerShape(14.dp)).border(1.dp,Color(0xFF594968),RoundedCornerShape(14.dp)).padding(11.dp)) { Text(value,color=Color(0xFFE3C58E),fontSize=19.sp,fontWeight=FontWeight.Bold);Text(label,color=Color(0xFFC0B4CA),fontSize=9.sp,letterSpacing=1.sp) }
 }
 private fun rarityColor(rarity:String):Color = when(rarity) { "Uncommon"->Color(0xFF8CCB9A); "Rare"->Color(0xFF86B8F2); "Epic"->Color(0xFFC59AF2); "Legendary"->Color(0xFFE9B85D); else->Color(0xFFDDD5C8) }
