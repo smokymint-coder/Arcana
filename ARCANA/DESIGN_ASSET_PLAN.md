@@ -224,3 +224,7 @@ The dedicated hero portrait establishes the canonical brown-haired mage, purple-
 
 ### Familiars concept reference — generated
 A dedicated companion-family reference has been generated with a snowy owl, russet fox, small violet-blue dragon, and woodland spirit. Use the same painterly light and accessory language across companion portraits; individual transparent sprites, poses, and progression stages remain future production work.
+
+
+### Canonical Sanctum concept reference — generated
+A dedicated tower-and-rooms reference has been generated: welcoming multi-storey mage tower with warm lit windows, stone and timber architecture, observatory details, and five coherent interior spaces (Study, Workshop, Greenhouse, Trophy Gallery, Familiar Nook). Use this as a visual consistency guide; each room still needs its own clean, text-free master illustration and production crop.
