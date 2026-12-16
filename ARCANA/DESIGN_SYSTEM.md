@@ -419,6 +419,77 @@ Area accents:
 - Verify that decorative density does not reduce scan speed or tap accuracy.
 - Replace all draft token values only after a side-by-side palette review; do not silently treat draft colors as final approval.
 
+
+## 13. Brand identity and visual production direction
+
+### Brand character
+- ARCANA is a practical personal tracker wrapped in a warm, illustrated fantasy world.
+- Emotional tone: inviting, quietly magical, adventurous, encouraging, and mature enough for everyday use.
+- The product should feel like a beautifully illustrated personal journal that gradually opens into a larger fantasy adventure.
+- Avoid an overly dark, intimidating, childish, or aggressively game-like presentation.
+- The tracker is always the clearest and most immediately usable part of the product.
+
+### Logo and wordmark
+- Wordmark: ARCANA in an elegant high-contrast serif, with generous spacing and restrained antique-gold treatment.
+- Supporting emblem: a simple compass / star / arcane seal that remains legible at small sizes.
+- Use the emblem alone for app icon, small badges, and loading mark; use wordmark plus emblem for splash and promotional compositions.
+- Avoid tiny intricate symbols, thin details, or text embedded in the app icon.
+- App icon should use a deep plum field, a clear gold emblem, and a subtle illustrated glow; no lettering is required at icon size.
+
+### Illustration treatment
+- Environments: painterly fantasy landscapes with layered depth, atmospheric perspective, hand-painted edges, and readable points of interest.
+- People and creatures: expressive storybook illustration with believable anatomy, clear silhouettes, tactile fabrics, and warm facial expression.
+- Objects: illustrated props with selective material detail, readable at card-thumbnail scale.
+- Lighting: soft cinematic ambient light with warm focal highlights; avoid excessive bloom and neon.
+- Texture: subtle paper grain, painted surfaces, and restrained ornamental linework; never place strong texture behind dense text.
+- Character continuity: maintain the same hero design, clothing silhouette, color accents, and companion identity across all screens and scenes.
+- Explicit exclusions: anime, manga, chibi, oversized anime eyes, photorealism-first rendering, generic emoji art, and unrelated stock fantasy assets.
+
+### Screen-specific art direction
+- Today: one compact atmospheric diary illustration with the hero cameo; keep the main task list dominant and visible.
+- Journal: botanical corner ornaments, archival stamps, pressed-flower motifs, and calm paper surfaces; calendar numerals remain crisp.
+- World: one coherent illustrated atlas with connected geography, route markers, distant landmarks, and a clear current-position marker.
+- Character: one consistent hero portrait with a small number of genuinely selectable appearance variants; do not imply layers or customization options that do not exist.
+- Sanctum: one coherent tower exterior/interior language, then distinct room illustrations for Study, Workshop, Greenhouse, Trophy Gallery, and Familiar Nook.
+- Rewards: small original item illustrations, rarity frame, exact reward quantity, and a clear earned/claimed state.
+
+### Component and icon asset families
+Create and reuse a consistent asset family for:
+- Five primary navigation destinations.
+- Task, habit, goal, focus timer, steps, journal note, and reminder.
+- XP, level, gold, crystal, crafting material, map distance, and milestone.
+- Equipment slots, rarity tiers, magic disciplines, companion roles, and status effects.
+- Region states: current, reachable, locked, discovered, completed.
+- Room states: available, upgraded, locked, upgrade-ready.
+- Collection states: undiscovered, discovered, owned, equipped, crafted.
+- Common UI states: empty, success, warning, error, disabled, loading, offline, and reward claimed.
+
+Use a shared stroke weight, corner logic, and optical size. Icons communicate function; illustrations communicate mood. Do not substitute decorative illustrations for standard action icons.
+
+### Motion and feedback direction
+- Use short, calm transitions for tab changes, opening cards, calendar selection, and progress updates.
+- Reserve more expressive animation for meaningful moments: level-up, goal reward, region unlock, expedition completion, and crafting.
+- Motion must not delay a tracker action or hide a newly updated value.
+- Respect reduced-motion settings; every animation has a static equivalent.
+- No autoplay video, no mandatory animation, and no sound-dependent feedback.
+
+### Deliverable checklist before visual implementation
+- [ ] Final light and dark semantic color tokens with contrast verification.
+- [ ] Typography specimens in Russian and English, including numerals.
+- [ ] App icon, emblem, wordmark, splash composition.
+- [ ] Five screen mockups at the target Android phone size.
+- [ ] Component sheet: buttons, cards, tracker rows, filters, progress, dialogs, bottom navigation.
+- [ ] Empty / loading / error / locked / disabled / completed / reward-claimed state examples.
+- [ ] Original hero portrait and a small set of consistent appearance options.
+- [ ] Original atlas and first region illustrations.
+- [ ] Tower exterior and first room illustrations.
+- [ ] Equipment, artifact, material, and companion icon/illustration sets.
+- [ ] RU/EN layout review, accessibility review, and small-screen review.
+- [ ] Asset licensing and source-file inventory.
+
+### Mockup interpretation
+A multi-screen promotional concept may be used to communicate the overall atmosphere and screen relationships. It is not a pixel-perfect specification, a proof of implemented functionality, or a replacement for individual screen layouts. Before implementation, each screen and its interactive states must be specified separately.
+
 ## 8. Illustration and asset rules
 - Painterly environments establish mood and world identity.
 - Storybook/cartoon influence makes characters, familiars, creatures, and objects approachable and expressive.
