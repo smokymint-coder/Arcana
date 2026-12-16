@@ -161,3 +161,76 @@ Status: detailed design specification for high-fidelity mockups. The images disc
 ## Design approval
 
 The user approved the overall ARCANA visual direction and the five-screen concept showcase on 2026-12-16. Treat the shared visual language, illustrated-diary Today direction, mixed palette, rich information density, hybrid interface, and painterly/storybook fantasy art direction as approved baselines for subsequent screen mockups. Individual screen details and original asset production remain in progress. This approval does not itself authorize Android feature implementation or APK builds.
+
+
+## Individual screen art-direction pass — approved visual language
+
+The following specifications are the screen-specific visual targets for the next individual mockup pass. Keep the approved deep-plum / antique-gold frame, parchment for dense tracker information, painterly storybook illustration, and consistent five-tab navigation.
+
+### Journal — The Living Archive
+**Visual identity:** a quiet, intimate archive; parchment, ink, muted violet, brass, pressed flowers, botanical marginalia, and subtle celestial calendar marks.
+
+**Composition**
+- Compact dark-plum header with a small archive emblem, title, and month selector.
+- Main calendar on a warm parchment card. Use a seven-column grid, generous date-cell spacing, restrained gold activity marks, and a distinct selected-day treatment.
+- A horizontal filter strip directly below the calendar: All, Habits, Tasks, Goals, Notes.
+- Selected-day agenda in stacked parchment rows; each row has a status symbol, short title, type, and optional time.
+- Analytics section uses a single consistent chart language: one completion ring plus a small weekly/monthly bar chart and two compact metric cards.
+- Botanical decoration stays in corners and margins; never behind calendar numbers or agenda text.
+
+**Signature details:** wax-seal-like selected date, tiny pressed-flower markers for notes, thin brass dividers, paper texture with restrained grain.
+
+**Avoid:** a large character illustration, oversized fantasy scenery, tiny calendar labels, or a chart-heavy dashboard that displaces the date and activity history.
+
+### World — The Illustrated Atlas
+**Visual identity:** expansive, exploratory, luminous; evergreen, dusk blue, river teal, parchment labels, and warm gold route lights.
+
+**Composition**
+- Dark header with compass emblem, current chapter/region, and a small travel-progress indicator.
+- Map is the hero surface: layered illustrated terrain, clear paths, landmarks, region markers, and a visible current position.
+- Tappable destination markers use three clear states: discovered, reachable, locked. Locked markers are subdued but remain legible.
+- A region-detail parchment card anchors the lower map edge with region name, short atmospheric description, exploration percentage, unlock requirement, and reward preview.
+- A separate expedition panel contains the current story beat, short objective, reward, and one primary Continue / Begin action.
+- A compact list/map toggle offers an accessible alternative to the illustrated map.
+
+**Signature details:** glowing route nodes, hand-painted terrain transitions, cartographic linework, tiny location emblems, distant floating landmarks used sparingly.
+
+**Avoid:** routes that are visually ambiguous, text placed directly on busy terrain, unexplained currencies, or a map that cannot be used without color.
+
+### Character — The Hero’s Chronicle
+**Visual identity:** personal and expressive; midnight blue, muted plum, linen, antique gold, with the same portrait identity used throughout the app.
+
+**Composition**
+- Portrait-led upper panel with character name, level, XP progress, and a visible Edit Appearance action.
+- Portrait area uses an illustrated bust with optional companion cameo; background is a softly painted character-specific environment.
+- Tabs below portrait: Appearance, Equipment, Skills, Companions.
+- Equipment grid uses consistent square slots, item silhouettes, rarity frame, equipped marker, and clear empty-slot state.
+- Attributes appear as readable labeled rows with values and available points; stat changes are previewed before spending.
+- Familiar/companion card shows portrait, name, level, bond/progression, and a Develop action.
+
+**Signature details:** engraved level medallion, restrained magical particles, linen information panels, illustrated gear icons with a consistent light source.
+
+**Avoid:** anime facial proportions, chibi proportions, photorealistic character rendering, unreadable tiny stat text, or equipment slots without labels.
+
+### Sanctum — The Wizard’s Home
+**Visual identity:** cozy and magical rather than imposing; aubergine, timber brown, candle amber, emerald, warm stone, books, glass, plants, and soft candlelight.
+
+**Composition**
+- Tower overview illustration at the top with tower tier and resource balances in a compact, readable strip.
+- Room selector uses illustrated room thumbnails with names and upgrade/locked indicators.
+- Selected room opens a large practical panel: purpose, current tier, next upgrade, cost, requirements, and benefit.
+- Workshop and alchemy use recipe cards with ingredient icons and quantities, output preview, rarity, and a clear Craft action.
+- Collection shelves group artifacts, bestiary, herbarium, and recipes; each item distinguishes discovered, owned, equipped, and crafted.
+- Familiar Nook is a room destination and a compact companion summary; companion details remain consistent with Character.
+- Settings are reachable from the screen header and never locked behind progression.
+
+**Signature details:** warm window light, shelves, botanical glasshouse details, small animated-looking magical glows used as static illustration accents, handcrafted room plaques.
+
+**Avoid:** making the tower purely decorative, hiding upgrade costs, presenting unavailable rooms as usable, or allowing decoration to obscure resource amounts.
+
+## Cross-screen consistency rules
+- The same hero portrait, companion, item art, and region art must be reused consistently wherever referenced.
+- The same five navigation icons, card corner language, divider style, and button hierarchy appear on all screens.
+- Journal and Today prioritize fast reading; World, Character, and Sanctum may carry richer illustration.
+- Use sample values only in concept artwork; production screens bind all dates, counts, XP, resources, and progression to actual app state.
+- Each individual mockup must include at least one empty/locked state and one active/usable state in its design notes.
