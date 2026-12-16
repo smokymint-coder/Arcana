@@ -165,12 +165,59 @@ Required states and quality:
 - Support long Russian labels, small screens, large text, and accessible chart descriptions.
 - Do not fabricate historical records; imported backup data and locally recorded events must be distinguishable when needed.
 
-### WORLD — illustrated exploration
-- Large painterly map with legible region names, paths, current position, locked/unlocked states.
-- Walking progress translates into distance with a transparent conversion and milestone reward explanation.
-- Location detail includes illustration, short lore, unlock requirement, and available action.
-- Expedition/campaign cards show duration or stages, risk/reward, and clear start/continue state.
-- Map artwork must not obscure labels, route, or progress.
+### WORLD — the living atlas
+Purpose: turn real-life movement and completed actions into a sense of travel and discovery, while keeping the map a motivating layer rather than a replacement for the tracker.
+
+Approved visual direction:
+- A large, painterly illustrated atlas: layered forests, mountains, lakes, ruins, coastlines, distant towers, hand-painted paths, and small storybook details.
+- The world should feel like a cohesive place with geography and atmosphere, not a collection of unrelated fantasy cards.
+- Use deep forest greens, dusk blues, muted stone, luminous teal, and antique-gold route markers.
+- Region labels, current position, route, and unlock status must remain readable above the artwork.
+- Avoid anime styling and photorealistic landscapes; use the established painterly/storybook art direction.
+
+Content order:
+1. World title and a compact travel summary: total distance, current region, next milestone.
+2. Main atlas with current position and visible routes.
+3. Selected region panel with illustration, name, short lore, progress, and available action.
+4. Active expedition / campaign card, if one is underway.
+5. Discovery log and recently unlocked places.
+6. Optional events or side-story entry points.
+
+Map and travel behavior:
+- Walking steps entered in Today remain the source of travel progress; do not ask the user to enter the same steps again.
+- Show the conversion from steps to distance in a transparent, configurable rule, with the current value and next milestone visible.
+- Explain exactly how XP and any travel rewards are earned; avoid hidden multipliers.
+- Distinguish explored, currently reachable, locked, and discovered-but-not-visited places with both icon/shape and text.
+- Tapping a region opens its detail without losing the map position or current route.
+- Routes show progress toward the next destination and do not imply GPS tracking.
+- If there is no step data for a day, show a neutral prompt to add steps in Today; never invent movement.
+- Milestone rewards are granted once and have a persistent claimed state.
+
+Region detail:
+- Show a prominent original environment illustration, region name, concise lore, unlock condition, travel progress, and what can be done there.
+- Clearly separate available actions from future/locked content.
+- Show discovered points of interest as named locations with short descriptions.
+- A locked region explains the exact requirement to unlock it and how to make progress.
+- No fake “Explore” action: if a location is decorative or not implemented yet, label it as a preview / coming later.
+
+Expeditions and story:
+- Active expedition card shows chapter/expedition title, current stage, completed stages, and next action.
+- Before starting, explain estimated effort or stages, possible rewards, and any resource cost.
+- Adventure progress may be linked to tracker activity, but must never require the user to complete arbitrary real-life tasks to access core app features.
+- Story choices should be clear, meaningful, and saved; show consequences before irreversible choices where practical.
+- Provide pause/resume and a clear completion summary with earned rewards.
+- Side quests and seasonal events appear as optional content and never displace the travel map.
+
+Discovery log:
+- Record actual unlocked regions, completed expeditions, found artifacts, and story milestones.
+- Each entry includes a date and a route to revisit its location or related collection.
+- Empty state explains how discoveries happen without pretending the user has already found anything.
+
+Required states and quality:
+- First visit / no steps yet, active travel, approaching milestone, region unlocked, expedition active, expedition complete, no active story, and locked destination.
+- Ensure map labels and controls remain usable on small screens; offer a list view of regions as an accessible alternative to map-only navigation.
+- Do not require network access or location permissions for step-based travel.
+- Preserve the same progress and reward rules across Today, World, and Journal.
 
 ### CHARACTER — identity and progression
 - Prominent illustrated portrait; selectable appearance options should eventually use coherent original portrait art, not only generic icons.
