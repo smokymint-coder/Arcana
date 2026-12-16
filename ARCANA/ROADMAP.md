@@ -53,8 +53,8 @@ A world shaped by your actions.
 - [x] Persistent per-habit completion dates and current streak display (initial history foundation).
 - [x] Monthly habit calendar with completion-day indicators and overview counts; full task calendar/schedule view remains pending.
 - [x] Task/habit/quest categories, priority levels, and optional due dates in the create flow; editable metadata, goals, and reminders remain pending.
-- [ ] Full activity history and weekly/monthly analytics (habit completion history is the first implemented data source).
-- [ ] Export/import and backup/restore.
+- [x] Activity history for habits, tasks, and quests, with selectable-day calendar agenda and weekly/monthly completion summaries (initial analytics).
+- [x] Local JSON export/import backup for the app preference data, with restore confirmation.
 - [ ] Reliable background focus timer and notification controls.
 
 ### RPG foundations
@@ -102,4 +102,4 @@ The first playable RPG foundation is now connected to the Character and World ta
 
 
 ## Life Tracker implementation note
-Habit completions are recorded as date-keyed history in local preferences, independently of the current checked/unchecked state. The Journal displays completion totals, schedule-aware streaks (daily, weekdays, weekly), a monthly calendar highlighting days with at least one habit completion, and overview counts. Tasks, habits, and quests can store a category, priority, and optional due date at creation. The calendar currently summarizes habit activity only; editable metadata, task scheduling, full analytics, reminders, and backup/restore remain outstanding.
+Habit completions are recorded as date-keyed history in local preferences, independently of the current checked/unchecked state. The Journal displays completion totals, schedule-aware streaks (daily, weekdays, weekly), a monthly calendar highlighting days with at least one habit completion, and overview counts. Tasks, habits, and quests can store a category, priority, and optional due date at creation. The Journal calendar now includes due dates and recorded activity for all entry types, selectable-day agenda, and initial weekly/monthly summaries. Measurable goals and local JSON backup/restore have been added. Notifications, custom tracker types, advanced analytics, and expanded scheduling remain outstanding pending build and device validation.
