@@ -57,11 +57,11 @@ A world shaped by your actions.
 - [ ] Reliable background focus timer and notification controls.
 
 ### RPG foundations
-- [ ] Character attributes and progression disciplines.
-- [ ] Inventory, equipment slots, item rarity, and rewards.
-- [ ] World map with named locations, unlock conditions, and travel milestones.
-- [ ] Expedition state, encounters, and quest chains.
-- [ ] Persistent resources and balanced reward economy.
+- [x] Character attributes, level-based attribute points, and progression disciplines.
+- [x] Persistent inventory, equipment slots, item rarity, consumables, merchant purchases, and expedition rewards.
+- [x] World atlas with named regions, distance-based unlock conditions, and travel milestones.
+- [x] Persistent expeditions, three-stage encounters, rewards, and a short chained story arc.
+- [x] Persistent gold/crystal resources, merchant prices, crafting recipe, and encounter reward loop.
 
 ### World and narrative
 - [ ] Campaign chapters and branching choices.
@@ -94,3 +94,7 @@ A world shaped by your actions.
 
 ## Current implementation note
 The current Android app is an early foundation, not a finished game. Sound effects use Android's built-in tone generator; background music is not yet implemented. Manual step rewards use the highest recorded daily total to avoid duplicate distance and XP when the user edits the entry downward and later corrects it upward.
+
+
+## RPG foundations implementation note
+The first playable RPG foundation is now connected to the Character and World tabs. Character progression uses one attribute point per level; equipment modifies attack and defence; inventory and equipped slots persist locally. The World atlas unlocks five named regions from accumulated walking distance, and a three-encounter expedition grants gold, materials, gear, crystals, XP, and exploration discipline progress. A crossroads merchant sells gear and consumables; a simple potion recipe consumes herbs and ore. This is a functional first RPG loop, not yet the full campaign, tactical combat, or complete economy. UI/device testing remains required.
