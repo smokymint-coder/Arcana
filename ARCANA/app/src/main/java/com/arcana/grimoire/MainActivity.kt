@@ -123,7 +123,7 @@ private fun Arcana(context: Context) {
                             value = stepsDraft,
                             onValueChange = { stepsDraft = it.filter(Char::isDigit).take(7) },
                             singleLine = true,
-                            label = { Text(tr("Количество шагов", "Step count")) )
+                            label = { Text(tr("Количество шагов", "Step count")) }
                         }
                     }
                 },
@@ -131,14 +131,17 @@ private fun Arcana(context: Context) {
                     TextButton(onClick = {
                         val updated = stepsDraft.toIntOrNull()?.coerceIn(0, 200000)
                         if (updated != null) {
-                            val delta = (updated - manualSteps).coerceAtLeast(0)
-                            worldMeters += (delta * 0.75).toLong()
+                            val maxKey = "manualStepsMax:" + todayKey
+                            val previousMax = p.getInt(maxKey, 0)
+                            val newMax = maxOf(previousMax, updated)
+                            worldMeters += ((newMax - previousMax) * 0.75).toLong()
                             val milestoneKey = "manualStepMilestones:" + todayKey
                             val oldMilestones = p.getInt(milestoneKey, 0)
-                            val newMilestones = updated / 1000
+                            val newMilestones = newMax / 1000
                             if (newMilestones > oldMilestones) award((newMilestones - oldMilestones) * 10)
                             manualSteps = updated
                             p.edit().putInt("manualSteps:" + todayKey, updated)
+                                .putInt(maxKey, newMax)
                                 .putLong("worldMeters", worldMeters)
                                 .putInt(milestoneKey, maxOf(oldMilestones, newMilestones)).apply()
                         }
