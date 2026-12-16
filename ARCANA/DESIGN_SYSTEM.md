@@ -351,6 +351,74 @@ Required states and quality:
 - On small screens, keep resource balances and primary actions readable without forcing horizontal scrolling.
 - If a room or system is only planned, label it as a preview / coming later and do not expose fake interactive controls.
 
+## 12. Unified visual language — draft tokens for review
+
+These values are a first coherent palette proposal derived from the approved mixed direction. They are design tokens, not a claim that the Android UI already uses them. Final contrast must be checked in both themes and across RU/EN text before implementation.
+
+### Shared foundation
+
+| Token | Draft value | Intended use |
+|---|---|---|
+| Ink / primary text | `#292331` | Main text on light surfaces |
+| Parchment / primary light surface | `#F3EBDD` | Main reading and tracker surfaces |
+| Deep plum / dark surface | `#292235` | Dark panels, navigation, evening mood |
+| Muted plum | `#75627D` | Secondary emphasis and selected states |
+| Antique gold | `#B58A4A` | Important highlights, rewards, route markers |
+| Sage | `#82927A` | Habit and nature-related accents |
+| Mist / neutral divider | `#D8D0C5` | Separators and quiet borders |
+| Success | `#477B62` | Completed / confirmed states |
+| Warning | `#A96D36` | Caution and approaching limits |
+| Error | `#A94F55` | Errors and destructive confirmation |
+
+Area accents:
+- Today: parchment, plum, sage, and restrained gold.
+- Journal: parchment, ink, muted violet, brass, botanical green.
+- World: deep evergreen `#203D39`, dusk blue `#34465F`, luminous teal `#70AFA6`, antique gold.
+- Character: midnight blue `#30364D`, plum `#57445F`, warm linen `#E9DDC8`, jewel accents.
+- Sanctum: aubergine `#35283B`, timber brown `#74533F`, candle amber `#D39A4D`, emerald `#557C63`.
+
+### Typography proposal
+
+- UI and data: Manrope (or a similarly legible sans-serif fallback) for task names, labels, dates, values, controls, and body text.
+- Display: Cormorant Garamond (or a similarly restrained serif fallback) for major screen titles, chapter names, region names, and occasional decorative headings.
+- Use tabular numerals for XP, steps, timers, quantities, dates, and progress values where supported.
+- Do not use display serif for dense instructions, small labels, or long-form notes.
+- Bundle fonts only with compatible open-font licences and retain robust system fallbacks.
+
+### Shared component styling
+
+- Cards: softly rounded corners, warm neutral or deep-plum surfaces, thin low-contrast borders, restrained shadow; use textured or illustrated headers only on major sections.
+- Buttons: consistent height and corner radius; primary actions use a solid high-contrast surface, secondary actions use tonal/outlined styling, destructive actions use semantic error styling.
+- Chips and filters: compact pill or softly rounded rectangular controls with clear selected state and text labels.
+- Progress indicators: one consistent geometry per context; always pair a visual indicator with a numeric value and label.
+- Icons: one coherent line/filled family with consistent stroke weight; use bespoke illustrated emblems only for major world, character, and collection concepts.
+- Bottom navigation: five stable destinations with icon plus short label; selected tab uses both shape/fill and text emphasis, not color alone.
+
+### Screen identity without visual fragmentation
+
+- Today and Journal share parchment, ink, typography, tracker rows, and action controls; Journal becomes quieter through more whitespace and archive motifs.
+- World changes the surrounding atmosphere to a dark illustrated atlas, but keeps the same button, dialog, progress, and navigation behavior.
+- Character uses a portrait-led hero panel while all statistics and equipment remain on familiar neutral information cards.
+- Sanctum uses warmer materials and room illustrations while retaining the same inventory rows, cost labels, confirmation sheets, and settings controls.
+- A user should recognize the same app from any tab even when the area palette changes.
+
+### Responsive composition rules
+
+- On narrow phones, use one main content column; avoid side-by-side dense cards and horizontal data tables.
+- Keep primary actions near the content they affect; avoid floating decorative buttons.
+- Artwork may crop responsively, but must never cover labels, values, or touch targets.
+- Use progressive disclosure for secondary RPG details; never bury Today task completion, timer controls, or step entry.
+- Every screen must remain usable with illustrations disabled or unavailable.
+
+### Visual review checklist
+
+- Check the five screens together as one product, not as isolated posters.
+- Confirm that Today and Journal remain the clearest and fastest screens for daily tracking.
+- Check text contrast, selected states, disabled states, and status meaning without color.
+- Check long Russian labels and English text expansion.
+- Verify that decorative density does not reduce scan speed or tap accuracy.
+- Replace all draft token values only after a side-by-side palette review; do not silently treat draft colors as final approval.
+
 ## 8. Illustration and asset rules
 - Painterly environments establish mood and world identity.
 - Storybook/cartoon influence makes characters, familiars, creatures, and objects approachable and expressive.
