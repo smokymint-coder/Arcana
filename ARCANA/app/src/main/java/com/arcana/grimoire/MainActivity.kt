@@ -382,6 +382,9 @@ private fun CalendarAndAnalytics(tr: (String,String)->String, entries: List<Entr
     val weekStart = java.time.LocalDate.now().minusDays(6)
     val weeklyCompletions = history.values.sumOf { dates -> dates.count { raw -> runCatching { val d = java.time.LocalDate.parse(raw); !d.isBefore(weekStart) && !d.isAfter(java.time.LocalDate.now()) }.getOrDefault(false) } }
     val monthDue = entries.count { it.dueDate.startsWith(monthPrefix) }
+    val lastSevenDays = (6 downTo 0).map { offset -> java.time.LocalDate.now().minusDays(offset.toLong()) }
+    val dailyCounts = lastSevenDays.map { date -> history.values.sumOf { dates -> if (date.toString() in dates) 1 else 0 } }
+    val maxDaily = (dailyCounts.maxOrNull() ?: 0).coerceAtLeast(1)
     val selectedCompletions = entries.filter { selected.toString() in history[it.id].orEmpty() }
     val selectedDue = entries.filter { it.dueDate == selected.toString() }
     val monthNamesRu = listOf("Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь")
@@ -392,6 +395,17 @@ private fun CalendarAndAnalytics(tr: (String,String)->String, entries: List<Entr
             Column { Text(weeklyCompletions.toString(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(tr("За 7 дней","Last 7 days"), color = TextMuted, fontSize = 10.sp) }
             Column { Text(monthCompletions.toString(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(tr("В этом месяце","This month"), color = TextMuted, fontSize = 10.sp) }
             Column { Text(monthDue.toString(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(tr("Дедлайны","Due dates"), color = TextMuted, fontSize = 10.sp) }
+        }
+        Divider(color = Raised)
+        Text(tr("АКТИВНОСТЬ ЗА 7 ДНЕЙ","LAST 7 DAYS"), color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
+        Row(Modifier.fillMaxWidth().height(82.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.Bottom) {
+            lastSevenDays.forEachIndexed { index, date ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                    Text(dailyCounts[index].toString(), color = TextMuted, fontSize = 9.sp)
+                    Box(Modifier.fillMaxWidth().height((8 + 48f * dailyCounts[index] / maxDaily).dp).background(if (date == java.time.LocalDate.now()) Gold else Violet.copy(alpha = 0.65f), RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp)))
+                    Text(date.dayOfMonth.toString(), color = TextMuted, fontSize = 9.sp)
+                }
+            }
         }
         Divider(color = Raised)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
