@@ -130,5 +130,6 @@ Habit completions are recorded as date-keyed history in local preferences, indep
 
 ### Individual master concept references
 - [x] Generate a dedicated canonical hero portrait reference.
-- [ ] Generate separate familiar family and Sanctum tower / room master references.
+- [x] Generate a separate familiar family concept reference.
+- [ ] Generate Sanctum tower / room master references.
 - [ ] Prepare production-ready isolated icon and item assets; concept sheets are not final exports.
