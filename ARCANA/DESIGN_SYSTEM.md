@@ -277,12 +277,79 @@ Required states and quality:
 - Support small screens with portrait above the section controls and compact stat summaries.
 - Character appearance, equipment, and progression must persist across app restarts and remain consistent wherever the hero appears.
 
-### SANCTUM — personal magical space
-- Illustrated tower/home overview with rooms as navigable destinations.
-- Room upgrades show cost, benefit, and locked requirements.
-- Crafting/alchemy show ingredients, quantities, result, and affordability before confirmation.
-- Collections (artifacts, bestiary, herbarium, recipes) use consistent catalog cards and completion progress.
-- Settings include language, sound effects, music, and accessibility controls as those features become available.
+### SANCTUM — the personal tower and magical workshop
+Purpose: make the tower a rewarding personal space for long-term progression, collections, and optional creative play. It must remain secondary to the Life Tracker and must not hide essential settings or routine actions behind RPG systems.
+
+Approved visual direction:
+- A cozy, richly illustrated wizard's tower: warm timber, aged stone, shelves, books, glass vessels, plants, candlelight, and views onto the surrounding world.
+- Use aubergine shadows, wood and parchment neutrals, amber light, emerald botanical accents, and restrained crystal highlights.
+- Rooms should feel like parts of one believable building, with a consistent architectural language and clear spatial navigation.
+- Use painterly room backgrounds with storybook object illustrations; avoid anime styling and photorealistic interiors.
+- Keep navigation, costs, inventory counts, and actions on readable panels above the artwork.
+
+Content order:
+1. Tower overview: name, level or upgrade tier, current resources, and a concise next-upgrade preview.
+2. Illustrated room map / floor selector with each room's availability and current state.
+3. Selected room detail with purpose, current upgrade, benefits, and available actions.
+4. Workshop shortcuts: crafting, alchemy, and collections.
+5. Recent discoveries, crafted items, and room milestones.
+6. Settings and accessibility entry, always reachable independently of tower progression.
+
+Rooms and upgrades:
+- Start with a small set of meaningful rooms, for example: Study, Workshop, Greenhouse, Trophy Gallery, and Familiar Nook.
+- Each room card states what the room does, its current tier, next-tier cost, exact benefit, and any prerequisite.
+- Show a clear preview of the next visual change when art assets exist; otherwise describe the benefit without pretending a visual upgrade is available.
+- Upgrade confirmation shows the resource cost and resulting effect before spending.
+- Prevent purchases when resources are insufficient and explain the shortfall.
+- Upgrade state and purchase history persist across restarts; prevent duplicate rewards from repeated taps.
+- Locked rooms explain their unlock condition and offer a route to make progress; do not make a locked room appear usable.
+
+Crafting and alchemy:
+- Recipes show required ingredients, quantities owned, output item, rarity if applicable, and any currency or time cost.
+- Clearly distinguish craftable, missing ingredients, locked recipe, and completed states.
+- Before crafting, show the exact items that will be consumed and what will be created.
+- Confirmations must prevent accidental double crafting; inventory changes are atomic and persistent.
+- Crafted items enter the same shared inventory used by Character, World, and expeditions.
+- Recipe discovery is recorded in the collection; do not show recipes as discovered until they have actually been unlocked.
+- If crafting time is introduced later, it must be optional, transparent, and must not block basic tracker functionality.
+
+Collections:
+- Provide separate, filterable catalogs for artifacts, bestiary, herbarium, and recipes.
+- Each entry has an illustration or clearly labelled art placeholder, name, category, rarity where relevant, and a concise description.
+- Distinguish discovered, owned, equipped, crafted, and not-yet-found states; these are not interchangeable.
+- Completion progress uses a clear denominator and counts only entries in the current collection scope.
+- Unknown entries may appear as silhouettes only if the user can understand how discovery works; never imply an undiscovered item is already owned.
+- Artifact details show actual effects and whether an effect is active; purely decorative artifacts are labelled as such.
+- Bestiary entries record creatures actually encountered; herbarium entries record plants actually found or harvested.
+
+Inventory and resources:
+- Show gold, crystals, and supported materials with clear names, icons, and concise explanations of how each is earned or spent.
+- Inventory filters and sorting must be predictable; item quantity and stack behavior are explicit.
+- Item details show use, equip, sell, or discard actions only when those actions are implemented.
+- Important or unique items require confirmation before destructive actions.
+- Resource balances update consistently wherever displayed and have a transaction/history view when the economy becomes more complex.
+- Do not introduce paid currency, random paid loot, or opaque reward odds.
+
+Familiar nook:
+- Present recruited familiars with storybook portraits, names, roles, and care/progression state only where those systems exist.
+- Explain any active bonus and its exact effect; no hidden passive multipliers.
+- Empty state explains how a first familiar may be discovered without inventing an existing companion.
+- Keep companion management consistent with the Character screen rather than creating duplicate profiles.
+
+Settings and audio:
+- Language, sound effects, music, notifications, privacy, backup/export, and accessibility controls remain available even if the tower is locked or incomplete.
+- Sound effects and music have separate controls; sound is optional and off-state is respected immediately.
+- Do not autoplay music or require sound to understand an action.
+- Explain notification permissions and provide an in-app state when system permission is unavailable.
+- Backup and restore must be discoverable here as well as through any existing Life Tracker route; restoring data requires clear confirmation.
+
+Required states and quality:
+- First visit, default tower, room locked, room available, upgrade affordable, insufficient resources, crafting ready, missing ingredients, recipe locked, empty collection, newly discovered entry, and no familiars.
+- All resource costs and rewards are shown before confirmation; all successful actions provide visible feedback.
+- Tower upgrades, crafting, collections, inventory, and settings must persist and remain synchronized with Character and World.
+- Provide a compact list view of rooms as an alternative to an illustration-led floor map.
+- On small screens, keep resource balances and primary actions readable without forcing horizontal scrolling.
+- If a room or system is only planned, label it as a preview / coming later and do not expose fake interactive controls.
 
 ## 8. Illustration and asset rules
 - Painterly environments establish mood and world identity.
