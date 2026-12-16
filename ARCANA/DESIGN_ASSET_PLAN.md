@@ -209,3 +209,7 @@ No app source code or APK build was changed as part of this design batch.
 - Each master illustration must be delivered as its own file, with a clean focal crop and no baked-in labels.
 - UI text, item counts, costs, level labels, and progress overlays must be native app elements, never embedded in the illustration.
 - Keep both a full composition and a phone-safe crop; test at the smallest supported device width.
+
+
+### Canonical hero portrait concept generated
+A dedicated portrait reference has been generated: chestnut-brown wavy-haired mage, purple-and-gold cloak, compass/star insignia, glowing violet-blue orb, and magical academy at sunset. This is the current canonical visual direction for the hero, subject to future user review; it is a concept illustration, not yet a set of separated customization layers.
