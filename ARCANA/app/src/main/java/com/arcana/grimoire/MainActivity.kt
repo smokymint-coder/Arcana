@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,6 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -303,9 +305,33 @@ private fun Arcana(context: Context) {
     }
 }
 
-@Composable private fun CardBox(content: @Composable ColumnScope.()->Unit) { Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(20.dp)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp), content = content) }
+@Composable
+private fun CardBox(content: @Composable ColumnScope.()->Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        Modifier.fillMaxWidth()
+            .background(
+                Brush.verticalGradient(listOf(Color(0xFF2A233B), Panel, Color(0xFF191525))),
+                shape
+            )
+            .border(1.dp, Color(0xFF514365), shape)
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
+        content = content
+    )
+}
 @Composable private fun Stat(modifier: Modifier, value: String, label: String) { Column(modifier.background(Panel, RoundedCornerShape(15.dp)).padding(12.dp)) { Text(value, color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(label, color = TextMuted, fontSize = 8.sp, letterSpacing = 1.sp) } }
-@Composable private fun Title(kicker: String, heading: String) { Column(verticalArrangement = Arrangement.spacedBy(5.dp)) { Text(kicker, color = TextMuted, fontSize = 10.sp, letterSpacing = 2.sp); Text(heading, color = TextMain, fontSize = 25.sp, fontWeight = FontWeight.Bold) } }
+@Composable
+private fun Title(kicker: String, heading: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.width(22.dp).height(1.dp).background(Gold))
+            Text(kicker, color = Gold, fontSize = 10.sp, letterSpacing = 2.2.sp, fontWeight = FontWeight.SemiBold)
+            Box(Modifier.width(22.dp).height(1.dp).background(Color(0xFF514365)))
+        }
+        Text(heading, color = TextMain, fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.2.sp)
+    }
+}
 @Composable private fun Empty(message: String) { Box(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(15.dp)).padding(20.dp), contentAlignment = Alignment.Center) { Text(message, color = TextMuted, fontSize = 12.sp) } }
 @Composable
 private fun EntryRow(e: Entry, tr: (String,String)->String, onClick: ()->Unit, onRemove: ()->Unit) {
