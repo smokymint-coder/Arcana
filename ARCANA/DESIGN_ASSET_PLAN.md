@@ -82,3 +82,39 @@ ARCANA should feel like opening a beautifully illustrated personal journal that 
 - A static mockup is not an implemented screen.
 - A visible control must not be presented as functional until its action and persistence are implemented.
 - No APK build is part of this design-planning deliverable.
+
+
+## Screen-specific asset briefs
+
+### Journal
+- Archive emblem, calendar month arrows, activity markers for habit/task/goal/note, wax-seal selected-date treatment, pressed-flower note marker, compact chart symbols.
+- Texture set: warm parchment, fine paper grain, muted violet ink, thin brass rules.
+- Keep calendar glyphs and markers high contrast and visually distinct without relying on color alone.
+
+### World
+- Painted region tiles and a connected atlas background with consistent terrain scale.
+- Landmark set: forest, lake, mountain pass, academy, ancient ruin, coastal observatory.
+- Route nodes and destination badges for discovered, reachable, current, and locked states.
+- Region cards, quest banner art, compass emblem, map/list toggle icons.
+
+### Character
+- One canonical hero portrait and consistent full-body reference; expressions and clothing variants must preserve identity.
+- Customization layers planned separately: hairstyle, hair color, eye color, outfit, cloak, accessories.
+- Equipment icon family: head, cloak, chest, gloves, boots, weapon, charm, ring, book, potion.
+- Attribute and magic-discipline symbols; companion portraits and familiar growth states.
+- Character art direction is illustrated painterly fantasy, expressive and non-anime.
+
+### Sanctum
+- Tower exterior and room thumbnails for Study, Workshop, Greenhouse, Trophy Gallery, Familiar Nook.
+- Interior props: books, desk, shelves, cauldron, glass vessels, herbs, trophy plinths, familiar bedding.
+- Crafting ingredient icons, recipe outputs, resource icons, collection item frames, room upgrade badges.
+- Warm lighting and material references must match across rooms.
+
+## Production sequence
+1. Establish canonical hero, familiar, and item icon style sheets.
+2. Produce reusable UI icon set and state markers.
+3. Produce World atlas landmarks and region tiles.
+4. Produce Sanctum exterior and room illustrations.
+5. Produce Journal botanical/archive decoration.
+6. Produce screen-specific hero/background illustrations and responsive crops.
+7. Validate contrast, file sizes, localization fit, and reuse before app integration.
