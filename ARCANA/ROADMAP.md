@@ -56,6 +56,7 @@ A world shaped by your actions.
 - [x] Activity history for habits, tasks, and quests, with selectable-day calendar agenda and weekly/monthly completion summaries (initial analytics).
 - [x] Local JSON export/import backup for the app preference data, with restore confirmation.
 - [ ] Reliable background focus timer and notification controls.
+- [x] Clarify Today plan: undated, due-today, and overdue tasks stay in today's list; future-dated tasks appear in a separate Upcoming section.
 
 ### RPG foundations
 - [x] Character attributes, level-based attribute points, and progression disciplines.
