@@ -1,0 +1,82 @@
+# ARCANA — The Living Grimoire
+A world shaped by your actions.
+
+## Product principles
+- Life Tracker first; RPG is an optional layer over real-life actions.
+- Life Mode remains useful without quests, lore, rewards, or sound.
+- Adventure Mode can be enabled at any time; both modes share the same activity data.
+- Russian and English are first-class languages.
+- Offline-first by default. No health-provider integration or health permissions in the current scope.
+- Every visible control must have a real action; unfinished systems must be clearly labelled rather than presented as working.
+
+## Approved experience
+- Visual direction: hybrid illustrated fantasy, arcane symbols, and modern RPG interface.
+- Audio: optional music and sound effects, independently switchable.
+- Economy: resources, rarity, crafting, recipes, and merchants.
+- Story: adaptive campaigns, free exploration, and user-authored quest lines.
+- Character: customizable appearance, clothing, equipment, skills, and companions.
+
+## Product areas
+1. TODAY — tasks, habits, daily steps, focus timer, goals, schedule, and quick capture.
+2. JOURNAL — notes, calendar, habit history, activity history, and analytics.
+3. WORLD — map, travel progress, expeditions, campaigns, locations, NPCs, and events.
+4. CHARACTER — appearance, equipment, attributes, disciplines, skills, and familiars.
+5. SANCTUM — tower rooms, crafting, alchemy, collections, inventory, settings, and audio.
+
+## Approved world systems
+- Campaigns: The Shattered Atlas; The City That Forgot Time; The Wildroot Covenant; The Academy of Ashes; The Sea of Stars.
+- Disciplines: Arcana, Alchemy, Exploration, Wisdom, Crafting, Companionship.
+- Collectibles: artifacts, bestiary, herbarium, recipes, and relic sets.
+- Social/story: NPC relationships, branching dialogue, guilds, seasonal events, weather, and calendar.
+- Player creativity: custom stories, quest lines, and a world-map editor.
+- Home: a customizable mage tower with library, laboratory, observatory, treasury, garden, portal, and companion rooms.
+- Long-term concepts: Dream Realm, Fate System, Memory Palace, and Legacy System.
+
+## Delivery plan and status
+### Foundation — in progress
+- [x] Kotlin + Jetpack Compose Android application.
+- [x] Russian/English language toggle.
+- [x] Local persistence for core tracker data.
+- [x] Task, habit, and quest check-ins with XP.
+- [x] Focus timer.
+- [x] Manual daily step entry, map-distance conversion, and milestone XP.
+- [x] No Huawei Health SDK, provider permissions, or Huawei app registration requirement.
+- [x] Optional built-in sound effects with an in-app toggle.
+- [ ] Verify a clean Android build and install/run the APK on a physical device.
+- [ ] Harden date rollover, editing, validation, backup, and data migration.
+
+### Life Tracker — next
+- [ ] Recurring habits and streaks.
+- [ ] Calendar and schedule views.
+- [ ] Goals, reminders, categories, priorities, and due dates.
+- [ ] Activity history and weekly/monthly analytics.
+- [ ] Export/import and backup/restore.
+- [ ] Reliable background focus timer and notification controls.
+
+### RPG foundations
+- [ ] Character attributes and progression disciplines.
+- [ ] Inventory, equipment slots, item rarity, and rewards.
+- [ ] World map with named locations, unlock conditions, and travel milestones.
+- [ ] Expedition state, encounters, and quest chains.
+- [ ] Persistent resources and balanced reward economy.
+
+### World and narrative
+- [ ] Campaign chapters and branching choices.
+- [ ] NPC profiles, dialogue, affinity, and companion quests.
+- [ ] Seasonal events, world calendar, and dynamic encounters.
+- [ ] Custom story and quest editor.
+
+### Sanctum and crafting
+- [ ] Functional tower rooms and upgrades.
+- [ ] Crafting recipes, ingredients, alchemy, and merchants.
+- [ ] Artifact, bestiary, and herbarium collections.
+- [ ] Familiars, pets, and companion progression.
+
+### Polish and release
+- [ ] Original visual assets, illustrations, animation, and accessibility pass.
+- [ ] Licensed/original ambient music and separate music/effects controls.
+- [ ] UI, persistence, and progression tests.
+- [ ] Release signing, privacy review, and installable release APK.
+
+## Current implementation note
+The current Android app is an early foundation, not a finished game. Sound effects use Android's built-in tone generator; background music is not yet implemented. Manual step rewards use the highest recorded daily total to avoid duplicate distance and XP when the user edits the entry downward and later corrects it upward.
