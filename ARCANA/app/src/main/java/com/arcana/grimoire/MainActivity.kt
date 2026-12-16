@@ -57,7 +57,13 @@ private fun Arcana(context: Context) {
     val tr: (String, String) -> String = { a, b -> if (ru) a else b }
     val level = xp / 100 + 1
     fun persist(list: List<Entry>) { p.edit().putString("entries", writeEntries(list)).apply() }
-    fun award(amount: Int) { xp += amount; p.edit().putInt("xp", xp).apply() }
+    fun award(amount: Int) { xp = (xp + amount).coerceAtLeast(0); p.edit().putInt("xp", xp).apply() }
+    fun toggleEntry(e: Entry) {
+        entries = entries.map { if (it.id == e.id) it.copy(done = !it.done) else it }
+        persist(entries)
+        val reward = when (e.kind) { "habit" -> 5; "quest" -> 20; else -> 10 }
+        award(if (e.done) -reward else reward)
+    }
 
     LaunchedEffect(focusStart) {
         while (focusStart > 0L) { now = System.currentTimeMillis(); delay(1000) }
@@ -90,11 +96,11 @@ private fun Arcana(context: Context) {
                 }
                 when (tab) {
                     0 -> Today(tr, hero, level, xp, entries, focusRemaining, focusStart > 0L,
-                        onToggle = { e -> entries = entries.map { if (it.id == e.id) it.copy(done = !it.done) else it }; persist(entries); if (!e.done) award(if (e.kind == "habit") 5 else 10) },
+                        onToggle = { e -> toggleEntry(e) },
                         onAdd = { addKind = "task"; draft = ""; dialog = true },
                         onFocus = { if (focusStart == 0L) { focusStart = System.currentTimeMillis(); p.edit().putLong("focusStart", focusStart).apply() } else { focusStart = 0L; p.edit().putLong("focusStart", 0L).apply() } })
-                    1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, { addKind = "habit"; draft = ""; dialog = true })
-                    2 -> World(tr, entries.filter { it.kind == "quest" }, { addKind = "quest"; draft = ""; dialog = true }, onComplete = { e -> entries = entries.map { if (it.id == e.id) it.copy(done = !it.done) else it }; persist(entries); if (!e.done) award(20) })
+                    1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, onToggle = { e -> toggleEntry(e) }, onAdd = { addKind = "habit"; draft = ""; dialog = true })
+                    2 -> World(tr, entries.filter { it.kind == "quest" }, { addKind = "quest"; draft = ""; dialog = true }, onComplete = { e -> toggleEntry(e) })
                     3 -> Character(tr, hero, { hero = it; p.edit().putString("hero", it).apply() }, level, xp, mana)
                     else -> Sanctum(tr, mana, { mana = (mana + 10).coerceAtMost(100); p.edit().putInt("mana", mana).apply() }, tr("Мастерская","Workshop"))
                 }
@@ -142,13 +148,13 @@ private fun Arcana(context: Context) {
     }
 }
 
-@Composable private fun Journal(tr: (String,String)->String, notes: String, onNotes: (String)->Unit, habits: List<Entry>, onAdd: ()->Unit) {
+@Composable private fun Journal(tr: (String,String)->String, notes: String, onNotes: (String)->Unit, habits: List<Entry>, onToggle: (Entry)->Unit, onAdd: ()->Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Title(tr("ГРИМУАР","JOURNAL"), tr("Записи и привычки","Notes & habits")) }
         item { CardBox { Text(tr("ЛИЧНЫЕ ЗАПИСИ","PERSONAL NOTES"), color = Gold, fontSize = 10.sp, letterSpacing = 2.sp); OutlinedTextField(value = notes, onValueChange = onNotes, modifier = Modifier.fillMaxWidth().heightIn(min = 130.dp), placeholder = { Text(tr("Запиши мысли, идеи и открытия...","Capture thoughts, ideas and discoveries...")) }) } }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(tr("ПРИВЫЧКИ","HABITS"), color = TextMain, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Новая","New"), color = Gold) } } }
         if (habits.isEmpty()) item { Empty(tr("Создай привычку, чтобы отслеживать регулярность.","Create a habit to track consistency.")) }
-        items(habits, key = { it.id }) { e -> EntryRow(e, tr) {} }
+        items(habits, key = { it.id }) { e -> EntryRow(e, tr) { onToggle(e) } }
     }
 }
 
