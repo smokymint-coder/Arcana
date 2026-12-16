@@ -307,6 +307,47 @@ private fun Arcana(context: Context) {
 @Composable private fun Stat(modifier: Modifier, value: String, label: String) { Column(modifier.background(Panel, RoundedCornerShape(15.dp)).padding(12.dp)) { Text(value, color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(label, color = TextMuted, fontSize = 8.sp, letterSpacing = 1.sp) } }
 @Composable private fun Title(kicker: String, heading: String) { Column(verticalArrangement = Arrangement.spacedBy(5.dp)) { Text(kicker, color = TextMuted, fontSize = 10.sp, letterSpacing = 2.sp); Text(heading, color = TextMain, fontSize = 25.sp, fontWeight = FontWeight.Bold) } }
 @Composable private fun Empty(message: String) { Box(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(15.dp)).padding(20.dp), contentAlignment = Alignment.Center) { Text(message, color = TextMuted, fontSize = 12.sp) } }
-@Composable private fun EntryRow(e: Entry, tr: (String,String)->String, onClick: ()->Unit, onRemove: ()->Unit) { Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).clickable { onClick() }.padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) { Icon(if (e.kind == "habit") Icons.Rounded.Repeat else if (e.kind == "quest") Icons.Rounded.Explore else Icons.Rounded.CheckCircle, null, tint = Gold); Spacer(Modifier.width(10.dp)); Text(e.title, color = if (e.done) TextMuted else TextMain, modifier = Modifier.weight(1f)); Text(if (e.done) "✓" else if (e.kind == "quest") "+20 XP" else "+10 XP", color = Gold, fontSize = 11.sp); IconButton(onClick = onRemove) { Icon(Icons.Rounded.DeleteOutline, tr("Удалить","Delete"), tint = TextMuted) } } }
+@Composable
+private fun EntryRow(e: Entry, tr: (String,String)->String, onClick: ()->Unit, onRemove: ()->Unit) {
+    var confirmDelete by remember(e.id) { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth()
+            .background(Panel, RoundedCornerShape(14.dp))
+            .clickable { onClick() }
+            .padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            if (e.kind == "habit") Icons.Rounded.Repeat else if (e.kind == "quest") Icons.Rounded.Explore else Icons.Rounded.CheckCircle,
+            null, tint = Gold
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(e.title, color = if (e.done) TextMuted else TextMain, modifier = Modifier.weight(1f))
+        Text(if (e.done) "✓" else if (e.kind == "quest") "+20 XP" else "+10 XP", color = Gold, fontSize = 11.sp)
+        IconButton(onClick = { confirmDelete = true }) {
+            Icon(Icons.Rounded.DeleteOutline, tr("Удалить","Delete"), tint = TextMuted)
+        }
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(tr("Удалить запись?","Delete entry?"), color = TextMain) },
+            text = { Text(tr("«${e.title}» будет удалена из списка. Это действие нельзя отменить.","“${e.title}” will be removed from the list. This cannot be undone."), color = TextMuted) },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; onRemove() }) {
+                    Text(tr("Удалить","Delete"), color = Color(0xFFE28B83))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(tr("Отмена","Cancel"), color = Gold)
+                }
+            },
+            containerColor = Panel,
+            titleContentColor = TextMain,
+            textContentColor = TextMuted
+        )
+    }
+}
 private fun readEntries(p: android.content.SharedPreferences): List<Entry> = try { val a = JSONArray(p.getString("entries", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Entry(o.getLong("id"), o.getString("title"), o.optBoolean("done"), o.optString("kind","task")) } } catch (_: Exception) { emptyList() }
 private fun writeEntries(entries: List<Entry>): String { val a = JSONArray(); entries.forEach { a.put(JSONObject().put("id",it.id).put("title",it.title).put("done",it.done).put("kind",it.kind)) }; return a.toString() }
