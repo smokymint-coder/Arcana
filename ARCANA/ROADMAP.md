@@ -49,10 +49,10 @@ A world shaped by your actions.
 - [ ] Harden date rollover, editing, validation, backup, and data migration.
 
 ### Life Tracker — next
-- [ ] Recurring habits and schedules.
+- [x] Habit recurrence options (daily, weekdays, weekly) with schedule-aware streak calculation; advanced custom weekday selection remains pending.
 - [x] Persistent per-habit completion dates and current streak display (initial history foundation).
-- [ ] Calendar and schedule views.
-- [ ] Goals, reminders, categories, priorities, and due dates.
+- [x] Monthly habit calendar with completion-day indicators and overview counts; full task calendar/schedule view remains pending.
+- [x] Task/habit/quest categories, priority levels, and optional due dates in the create flow; editable metadata, goals, and reminders remain pending.
 - [ ] Full activity history and weekly/monthly analytics (habit completion history is the first implemented data source).
 - [ ] Export/import and backup/restore.
 - [ ] Reliable background focus timer and notification controls.
@@ -102,4 +102,4 @@ The first playable RPG foundation is now connected to the Character and World ta
 
 
 ## Life Tracker implementation note
-Habit completions are now recorded as date-keyed history in local preferences, independently of the current checked/unchecked state. The Journal displays each habit's total recorded completion days and current consecutive-day streak. Existing same-day habit completion is migrated into the history when read. This is an initial history layer; recurring schedules, a calendar UI, analytics, backup/restore, and broader activity events remain outstanding.
+Habit completions are recorded as date-keyed history in local preferences, independently of the current checked/unchecked state. The Journal displays completion totals, schedule-aware streaks (daily, weekdays, weekly), a monthly calendar highlighting days with at least one habit completion, and overview counts. Tasks, habits, and quests can store a category, priority, and optional due date at creation. The calendar currently summarizes habit activity only; editable metadata, task scheduling, full analytics, reminders, and backup/restore remain outstanding.
