@@ -308,7 +308,7 @@ private fun Arcana(context: Context) {
             Text(tr("Сессия фокуса приносит 25 XP.","Complete a focus session to earn 25 XP."), color = TextMuted, fontSize = 11.sp)
         } }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(tr("ПЛАН НА СЕГОДНЯ","TODAY'S PLAN"), color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Добавить","Add"), color = Gold) } } }
-        item { Text(tr("Здесь собраны задачи и привычки. Срок и приоритет влияют на порядок; отметь запись галочкой, когда выполнишь.","Your tasks and habits appear here. Due dates and priority affect the order; tick an item when it is complete."), color = TextMuted, fontSize = 11.sp) }
+        item { Text(tr("Здесь дела на сегодня: задачи без срока, на сегодня и просроченные. Будущие сроки собраны ниже отдельно.","Today shows undated, due-today and overdue tasks. Future-dated tasks are listed separately below."), color = TextMuted, fontSize = 11.sp) }
         if (tasks.isEmpty()) item { Empty(tr("Добавь первую задачу или привычку.","Add your first task or habit.")) }
         items(tasks, key = { it.id }) { e -> EntryRow(e, tr, { onToggle(e) }, { onRemove(e) }, { onEdit(e) }) }
         if (upcoming.isNotEmpty()) {
