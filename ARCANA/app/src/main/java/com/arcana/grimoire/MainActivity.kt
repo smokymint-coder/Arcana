@@ -265,6 +265,43 @@ private fun Arcana(context: Context) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Title(tr("ГРИМУАР","JOURNAL"), tr("Записи и привычки","Notes & habits")) }
         item { CardBox { Text(tr("ЛИЧНЫЕ ЗАПИСИ","PERSONAL NOTES"), color = Gold, fontSize = 10.sp, letterSpacing = 2.sp); OutlinedTextField(value = notes, onValueChange = onNotes, modifier = Modifier.fillMaxWidth().heightIn(min = 130.dp), placeholder = { Text(tr("Запиши мысли, идеи и открытия...","Capture thoughts, ideas and discoveries...")) }) } }
+        item {
+            val allDates = habitHistory.values.flatten().toSet()
+            val today = java.time.LocalDate.now()
+            val monthStart = today.withDayOfMonth(1)
+            val monthDays = monthStart.lengthOfMonth()
+            val offset = monthStart.dayOfWeek.value - 1
+            val monthDates = allDates.count { raw -> runCatching { java.time.LocalDate.parse(raw).let { it.year == today.year && it.month == today.month } }.getOrDefault(false) }
+            CardBox {
+                Text(tr("ОБЗОР ПРИВЫЧЕК","HABIT OVERVIEW"), color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column { Text(habits.size.toString(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(tr("Привычки","Habits"), color = TextMuted, fontSize = 10.sp) }
+                    Column { Text(allDates.size.toString(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(tr("Отметки","Check-ins"), color = TextMuted, fontSize = 10.sp) }
+                    Column { Text(monthDates.toString(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(tr("В этом месяце","This month"), color = TextMuted, fontSize = 10.sp) }
+                }
+                Divider(color = Raised)
+                Text(tr("КАЛЕНДАРЬ","CALENDAR") + " · " + tr(today.month.name.lowercase().replaceFirstChar { it.uppercase() }, today.month.name) + " ${today.year}", color = TextMuted, fontSize = 10.sp)
+                Row(Modifier.fillMaxWidth()) {
+                    listOf("Пн" to "Mo", "Вт" to "Tu", "Ср" to "We", "Чт" to "Th", "Пт" to "Fr", "Сб" to "Sa", "Вс" to "Su").forEach { (ru, en) ->
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Text(tr(ru,en), color = TextMuted, fontSize = 9.sp) }
+                    }
+                }
+                val cells = List(offset) { 0 } + (1..monthDays).toList()
+                cells.chunked(7).forEach { week ->
+                    Row(Modifier.fillMaxWidth()) {
+                        week.forEach { number ->
+                            val date = if (number == 0) "" else monthStart.withDayOfMonth(number).toString()
+                            val marked = date in allDates
+                            Box(Modifier.weight(1f).padding(2.dp).aspectRatio(1f).background(if (marked) Color(0xFF514365) else Raised.copy(alpha = 0.35f), CircleShape), contentAlignment = Alignment.Center) {
+                                if (number > 0) Text(number.toString(), color = if (marked) Gold else if (number == today.dayOfMonth) TextMain else TextMuted, fontSize = 10.sp, fontWeight = if (marked) FontWeight.Bold else FontWeight.Normal)
+                            }
+                        }
+                        repeat(7-week.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+                Text(tr("Подсвечены дни, когда выполнена хотя бы одна привычка.","Highlighted days show when at least one habit was completed."), color = TextMuted, fontSize = 9.sp)
+            }
+        }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(tr("ПРИВЫЧКИ","HABITS"), color = TextMain, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Новая","New"), color = Gold) } } }
         if (habits.isEmpty()) item { Empty(tr("Создай привычку, чтобы отслеживать регулярность.","Create a habit to track consistency.")) }
         items(habits, key = { it.id }) { e ->
