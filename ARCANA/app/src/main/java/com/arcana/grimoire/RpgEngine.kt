@@ -32,6 +32,7 @@ private data class RpgProfile(
     val location: String = "crossroads", val expedition: Boolean = false, val encounter: Int = 0,
     val storyStep: Int = 0, val inventory: List<String> = listOf("novice_staff", "traveller_cloak", "herb", "herb"),
     val equipped: Map<String, String> = mapOf("weapon" to "novice_staff", "armor" to "traveller_cloak"),
+    val portrait: String = "mage",
     val disciplineXp: Map<String, Int> = mapOf("Arcana" to 0, "Alchemy" to 0, "Exploration" to 0, "Wisdom" to 0, "Crafting" to 0, "Companionship" to 0)
 )
 
@@ -65,13 +66,13 @@ private fun loadRpg(p: SharedPreferences): RpgProfile = try {
         o.optInt("spentPoints",0), o.optInt("gold",80), o.optInt("crystals",0), o.optString("location","crossroads"),
         o.optBoolean("expedition",false), o.optInt("encounter",0), o.optInt("storyStep",0),
         (0 until inv.length()).map { inv.optString(it) }.filter { id -> rpgItems.any { it.id==id } },
-        stringMap("equipped"), intMap("disciplineXp").ifEmpty { RpgProfile().disciplineXp }
+        stringMap("equipped"), o.optString("portrait", "mage"), intMap("disciplineXp").ifEmpty { RpgProfile().disciplineXp }
     )
 } catch (_: Exception) { RpgProfile() }
 private fun saveRpg(p: SharedPreferences, s: RpgProfile) {
     val o=JSONObject().put("strength",s.strength).put("intellect",s.intellect).put("vitality",s.vitality)
         .put("agility",s.agility).put("spentPoints",s.spentPoints).put("gold",s.gold).put("crystals",s.crystals)
-        .put("location",s.location).put("expedition",s.expedition).put("encounter",s.encounter).put("storyStep",s.storyStep)
+        .put("location",s.location).put("expedition",s.expedition).put("encounter",s.encounter).put("storyStep",s.storyStep).put("portrait",s.portrait)
     val inv=JSONArray(); s.inventory.forEach { inv.put(it) }; o.put("inventory",inv)
     val eq=JSONObject(); s.equipped.forEach { (k,v)->eq.put(k,v) }; o.put("equipped",eq)
     val dx=JSONObject(); s.disciplineXp.forEach { (k,v)->dx.put(k,v) }; o.put("disciplineXp",dx)
@@ -87,6 +88,7 @@ internal fun RpgEngineScreen(
 ) {
     val prefs = remember(context) { context.getSharedPreferences("arcana_v2", android.content.Context.MODE_PRIVATE) }
     var profile by remember { mutableStateOf(loadRpg(prefs)) }
+    var showPortraitPicker by remember { mutableStateOf(false) }
     fun update(next: RpgProfile) { profile=next; saveRpg(prefs,next) }
     fun item(id: String) = rpgItems.firstOrNull { it.id==id }
     val unlocked = rpgLocations.filter { worldMeters >= it.meters }
@@ -101,7 +103,7 @@ internal fun RpgEngineScreen(
             item { RpgTitle(tr("ПЕРСОНАЖ И СНАРЯЖЕНИЕ","CHARACTER & GEAR"),tr("Путь героя","The hero's path")) }
             item { RpgPanel {
                 Row(verticalAlignment=Alignment.CenterVertically) {
-                    Box(Modifier.size(76.dp).background(Color(0xFF342A49),CircleShape),contentAlignment=Alignment.Center) { Icon(Icons.Rounded.Person,null,tint=Color(0xFFD2B477),modifier=Modifier.size(48.dp)) }
+                    Box(Modifier.size(76.dp).background(Color(0xFF342A49),CircleShape).border(1.dp,Color(0xFFD2B477),CircleShape).clickable { showPortraitPicker=true },contentAlignment=Alignment.Center) { Icon(when(profile.portrait){"ranger"->Icons.Rounded.Nature;"guardian"->Icons.Rounded.Shield;"scholar"->Icons.Rounded.AutoStories;"seer"->Icons.Rounded.Visibility;else->Icons.Rounded.AutoAwesome},null,tint=Color(0xFFD2B477),modifier=Modifier.size(48.dp)) }
                     Spacer(Modifier.width(14.dp)); Column(Modifier.weight(1f)) {
                         Text(hero,color=Color(0xFFF2EDE3),fontSize=22.sp,fontWeight=FontWeight.Bold)
                         Text(tr("Странник арканы","Arcane Wanderer"),color=Color(0xFFB8A2E8))
@@ -239,6 +241,21 @@ internal fun RpgEngineScreen(
             } }
         }
     }
+    if(showPortraitPicker) AlertDialog(
+        onDismissRequest={showPortraitPicker=false},
+        containerColor=Color(0xFF211B30),
+        title={Text(tr("Образ героя","Hero portrait"),color=Color(0xFFF2EDE3))},
+        text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Text(tr("Выбери символ своего пути. Выбор сохраняется на устройстве.","Choose a symbol for your path. Your choice is saved on this device."),color=Color(0xFFAAA2B8),fontSize=12.sp)
+            listOf("mage" to tr("Маг","Mage"),"ranger" to tr("Следопыт","Ranger"),"guardian" to tr("Страж","Guardian"),"scholar" to tr("Учёный","Scholar"),"seer" to tr("Провидец","Seer")).forEach { (id,label) ->
+                Row(Modifier.fillMaxWidth().background(if(profile.portrait==id) Color(0xFF3B304D) else Color.Transparent,RoundedCornerShape(10.dp)).clickable { update(profile.copy(portrait=id)); showPortraitPicker=false }.padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Icon(when(id){"ranger"->Icons.Rounded.Nature;"guardian"->Icons.Rounded.Shield;"scholar"->Icons.Rounded.AutoStories;"seer"->Icons.Rounded.Visibility;else->Icons.Rounded.AutoAwesome},null,tint=Color(0xFFD2B477))
+                    Spacer(Modifier.width(12.dp)); Text(label,color=Color(0xFFF2EDE3)); Spacer(Modifier.weight(1f)); if(profile.portrait==id) Icon(Icons.Rounded.Check,null,tint=Color(0xFFD2B477))
+                }
+            }
+        }},
+        confirmButton={TextButton(onClick={showPortraitPicker=false}){Text(tr("Готово","Done"),color=Color(0xFFD2B477))}}
+    )
 }
 
 @Composable private fun RpgTitle(kicker:String,heading:String) {
