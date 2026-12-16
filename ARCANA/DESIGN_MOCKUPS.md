@@ -156,3 +156,8 @@ Status: detailed design specification for high-fidelity mockups. The images disc
 - Insights: two or three compact cards below the agenda, using one chart style and clear period labels.
 - Decoration: subtle botanical corners, pressed-flower motifs, archive stamps; no large hero artwork competing with the calendar.
 - The calendar and selected-day list must remain the dominant, fully usable elements.
+
+
+## Design approval
+
+The user approved the overall ARCANA visual direction and the five-screen concept showcase on 2026-12-16. Treat the shared visual language, illustrated-diary Today direction, mixed palette, rich information density, hybrid interface, and painterly/storybook fantasy art direction as approved baselines for subsequent screen mockups. Individual screen details and original asset production remain in progress. This approval does not itself authorize Android feature implementation or APK builds.
