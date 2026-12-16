@@ -125,8 +125,8 @@ private fun Arcana(context: Context) {
                         onAdd = { addKind = "task"; draft = ""; dialog = true },
                         onFocus = { playUiSound(); if (focusStart == 0L) { focusStart = System.currentTimeMillis(); p.edit().putLong("focusStart", focusStart).apply() } else { focusStart = 0L; p.edit().putLong("focusStart", 0L).apply() } })
                     1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) }, onAdd = { addKind = "habit"; draft = ""; dialog = true })
-                    2 -> World(tr, entries.filter { it.kind == "quest" }, { addKind = "quest"; draft = ""; dialog = true }, onComplete = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) }, steps = manualSteps, worldMeters = worldMeters)
-                    3 -> Character(tr, hero, { hero = it; p.edit().putString("hero", it).apply() }, level, xp, mana)
+                    2 -> RpgEngineScreen(context, tr, "world", hero, level, xp, mana, manualSteps, worldMeters, quests = entries.filter { it.kind == "quest" }, onAddQuest = { addKind = "quest"; draft = ""; dialog = true }, onQuestToggle = { e -> toggleEntry(e) }, onQuestRemove = { e -> removeEntry(e) }, onManaChange = { mana = it; p.edit().putInt("mana", it).apply() }, onXpReward = { award(it) })
+                    3 -> RpgEngineScreen(context, tr, "character", hero, level, xp, mana, manualSteps, worldMeters, onManaChange = { mana = it; p.edit().putInt("mana", it).apply() }, onXpReward = { award(it) })
                     else -> Sanctum(tr, mana, { mana = (mana + 10).coerceAtMost(100); p.edit().putInt("mana", mana).apply() }, soundEffectsOn, { soundEffectsOn = it; p.edit().putBoolean("soundEffectsOn", it).apply(); if (it) sound.startTone(ToneGenerator.TONE_PROP_ACK, 90) }, tr("Мастерская","Workshop"))
                 }
             }
