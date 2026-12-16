@@ -4,8 +4,6 @@ import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,10 +24,6 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
-import com.huawei.hms.hihealth.HuaweiHiHealth
-import com.huawei.hms.hihealth.data.DataType
-import com.huawei.hms.hihealth.data.Field
-import com.huawei.hms.hihealth.data.Scopes
 
 private val Ink = Color(0xFF100D1B)
 private val Panel = Color(0xFF1D192B)
@@ -60,46 +54,11 @@ private fun Arcana(context: Context) {
     var focusMinutes by remember { mutableIntStateOf(p.getInt("focus", 25)) }
     var focusStart by remember { mutableLongStateOf(p.getLong("focusStart", 0L)) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var healthConnected by remember { mutableStateOf(p.getBoolean("healthConnected", false)) }
-    var healthSteps by remember { mutableIntStateOf(p.getInt("healthSteps", 0)) }
+    var stepsDialog by remember { mutableStateOf(false) }
+    var stepsDraft by remember { mutableStateOf("") }
+    val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
+    var manualSteps by remember { mutableIntStateOf(p.getInt("manualSteps:" + todayKey, 0)) }
     var worldMeters by remember { mutableLongStateOf(p.getLong("worldMeters", 0L)) }
-    var healthStatus by remember { mutableStateOf("") }
-    val healthSettings = remember(context) { HuaweiHiHealth.getSettingController(context) }
-    val healthData = remember(context) { HuaweiHiHealth.getDataController(context) }
-    fun syncHealthSteps() {
-        healthStatus = tr("Синхронизация...", "Syncing...")
-        healthData.readTodaySummation(DataType.DT_CONTINUOUS_STEPS_DELTA)
-            .addOnSuccessListener { sampleSet ->
-                val freshSteps = sampleSet?.samplePoints?.sumOf { point -> point.getFieldValue(Field.FIELD_STEPS_DELTA).getIntValue() } ?: 0
-                val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-                val previousDay = p.getString("stepSyncDay", "") ?: ""
-                val previousSteps = if (previousDay == today) p.getInt("healthSteps", 0) else 0
-                val previousMilestones = if (previousDay == today) p.getInt("stepMilestones", 0) else 0
-                val newMilestones = freshSteps / 1000
-                val gainedMeters = ((freshSteps - previousSteps).coerceAtLeast(0) * 0.75).toLong()
-                if (newMilestones > previousMilestones) award((newMilestones - previousMilestones) * 10)
-                healthSteps = freshSteps
-                worldMeters += gainedMeters
-                healthConnected = true
-                healthStatus = tr("Синхронизировано", "Synced")
-                p.edit().putBoolean("healthConnected", true).putInt("healthSteps", freshSteps).putLong("worldMeters", worldMeters).putString("stepSyncDay", today).putInt("stepMilestones", maxOf(previousMilestones, newMilestones)).apply()
-            }
-            .addOnFailureListener { healthStatus = tr("Не удалось прочитать шаги. Проверь доступ Huawei Health.", "Could not read steps. Check Huawei Health access.") }
-    }
-    val healthAuthLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val auth = healthSettings.parseHealthKitAuthResultFromIntent(result.data)
-        if (auth != null && auth.isSuccess) {
-            healthConnected = true
-            p.edit().putBoolean("healthConnected", true).apply()
-            syncHealthSteps()
-        } else {
-            healthStatus = tr("Доступ не предоставлен", "Permission not granted")
-        }
-    }
-    fun connectHealth() {
-        val intent = healthSettings.requestAuthorizationIntent(arrayOf(Scopes.HEALTHKIT_STEP_READ), true)
-        healthAuthLauncher.launch(intent)
-    }
     val tr: (String, String) -> String = { a, b -> if (ru) a else b }
     val level = xp / 100 + 1
     fun persist(list: List<Entry>) { p.edit().putString("entries", writeEntries(list)).apply() }
@@ -141,16 +100,53 @@ private fun Arcana(context: Context) {
                     TextButton(onClick = { ru = !ru; p.edit().putBoolean("ru", ru).apply() }) { Text(if (ru) "RU / EN" else "EN / RU", color = Gold) }
                 }
                 when (tab) {
-                    0 -> Today(tr, hero, level, xp, entries, focusRemaining, focusStart > 0L, healthSteps, healthConnected, healthStatus, onConnectHealth = { connectHealth() }, onSyncHealth = { syncHealthSteps() },
+                    0 -> Today(tr, hero, level, xp, entries, focusRemaining, focusStart > 0L, manualSteps, onManualSteps = { stepsDialog = true; stepsDraft = manualSteps.toString() },
                         onToggle = { e -> toggleEntry(e) },
                         onAdd = { addKind = "task"; draft = ""; dialog = true },
                         onFocus = { if (focusStart == 0L) { focusStart = System.currentTimeMillis(); p.edit().putLong("focusStart", focusStart).apply() } else { focusStart = 0L; p.edit().putLong("focusStart", 0L).apply() } })
                     1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, onToggle = { e -> toggleEntry(e) }, onAdd = { addKind = "habit"; draft = ""; dialog = true })
-                    2 -> World(tr, entries.filter { it.kind == "quest" }, { addKind = "quest"; draft = ""; dialog = true }, onComplete = { e -> toggleEntry(e) }, steps = healthSteps, worldMeters = worldMeters, healthConnected = healthConnected, onSyncHealth = { syncHealthSteps() })
+                    2 -> World(tr, entries.filter { it.kind == "quest" }, { addKind = "quest"; draft = ""; dialog = true }, onComplete = { e -> toggleEntry(e) }, steps = manualSteps, worldMeters = worldMeters)
                     3 -> Character(tr, hero, { hero = it; p.edit().putString("hero", it).apply() }, level, xp, mana)
                     else -> Sanctum(tr, mana, { mana = (mana + 10).coerceAtMost(100); p.edit().putInt("mana", mana).apply() }, tr("Мастерская","Workshop"))
                 }
             }
+        }
+        if (stepsDialog) {
+            AlertDialog(
+                onDismissRequest = { stepsDialog = false },
+                containerColor = Panel,
+                title = { Text(tr("Шаги за сегодня", "Today's steps"), color = TextMain) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(tr("Введи общее количество шагов за сегодня. За каждые 1000 шагов начисляется 10 XP.", "Enter your total steps for today. Every 1,000 steps earns 10 XP."), color = TextMuted, fontSize = 12.sp)
+                        OutlinedTextField(
+                            value = stepsDraft,
+                            onValueChange = { stepsDraft = it.filter(Char::isDigit).take(7) },
+                            singleLine = true,
+                            label = { Text(tr("Количество шагов", "Step count")) )
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val updated = stepsDraft.toIntOrNull()?.coerceIn(0, 200000)
+                        if (updated != null) {
+                            val delta = (updated - manualSteps).coerceAtLeast(0)
+                            worldMeters += (delta * 0.75).toLong()
+                            val milestoneKey = "manualStepMilestones:" + todayKey
+                            val oldMilestones = p.getInt(milestoneKey, 0)
+                            val newMilestones = updated / 1000
+                            if (newMilestones > oldMilestones) award((newMilestones - oldMilestones) * 10)
+                            manualSteps = updated
+                            p.edit().putInt("manualSteps:" + todayKey, updated)
+                                .putLong("worldMeters", worldMeters)
+                                .putInt(milestoneKey, maxOf(oldMilestones, newMilestones)).apply()
+                        }
+                        stepsDialog = false
+                    }) { Text(tr("Сохранить", "Save"), color = Gold) }
+                },
+                dismissButton = { TextButton(onClick = { stepsDialog = false }) { Text(tr("Отмена", "Cancel"), color = TextMuted) } }
+            )
         }
         if (dialog) {
             AlertDialog(onDismissRequest = { dialog = false }, containerColor = Panel,
@@ -162,7 +158,7 @@ private fun Arcana(context: Context) {
     }
 }
 
-@Composable private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, remaining: Int, running: Boolean, steps: Int, healthConnected: Boolean, healthStatus: String, onConnectHealth: ()->Unit, onSyncHealth: ()->Unit, onToggle: (Entry)->Unit, onAdd: ()->Unit, onFocus: ()->Unit) {
+@Composable private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onAdd: ()->Unit, onFocus: ()->Unit) {
     val tasks = entries.filter { it.kind != "quest" }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"), color = TextMuted, letterSpacing = 2.sp, fontSize = 10.sp) }
@@ -188,11 +184,10 @@ private fun Arcana(context: Context) {
                     Text("%,d".format(steps), color = Gold, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     Text(tr("Путь к новым землям","Progress toward new lands"), color = TextMuted, fontSize = 11.sp)
                 }
-                Button(onClick = if (healthConnected) onSyncHealth else onConnectHealth, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) {
-                    Text(if (healthConnected) tr("Синхр.","Sync") else tr("Подключить","Connect"))
+                Button(onClick = onManualSteps, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) {
+                    Text(tr("Ввести шаги","Enter steps"))
                 }
             }
-            if (healthStatus.isNotBlank()) Text(healthStatus, color = TextMuted, fontSize = 10.sp)
         } }
         item { CardBox {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -217,7 +212,7 @@ private fun Arcana(context: Context) {
     }
 }
 
-@Composable private fun World(tr: (String,String)->String, quests: List<Entry>, onAdd: ()->Unit, onComplete: (Entry)->Unit, steps: Int, worldMeters: Long, healthConnected: Boolean, onSyncHealth: ()->Unit) {
+@Composable private fun World(tr: (String,String)->String, quests: List<Entry>, onAdd: ()->Unit, onComplete: (Entry)->Unit, steps: Int, worldMeters: Long) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         item { Title(tr("АТЛАС МИРОВ","WORLD ATLAS"), tr("Путь начинается здесь","Your journey begins here")) }
         item { CardBox {
@@ -230,7 +225,7 @@ private fun Arcana(context: Context) {
             Text("%.2f km".format(worldMeters / 1000.0), color = TextMain, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Text(tr("Шаги сегодня: %,d","Steps today: %,d").format(steps), color = TextMuted, fontSize = 12.sp)
             Text(tr("Каждый шаг превращается в пройденное расстояние.","Every step becomes distance travelled."), color = TextMuted, fontSize = 11.sp)
-            OutlinedButton(onClick = onSyncHealth) { Text(if (healthConnected) tr("Обновить шаги","Refresh steps") else tr("Подключи Huawei Health","Connect Huawei Health"), color = Gold) }
+            Text(tr("Расстояние рассчитано по введённым шагам.","Distance is based on your manually entered steps."), color = TextMuted, fontSize = 10.sp)
         } }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(tr("ТВОИ ЭКСПЕДИЦИИ","YOUR EXPEDITIONS"), color = TextMain, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Квест","Quest"), color = Gold) } } }
         if (quests.isEmpty()) item { Empty(tr("Пока нет экспедиций. Создай свой первый квест.","No expeditions yet. Create your first quest.")) }
