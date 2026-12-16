@@ -213,3 +213,7 @@ No app source code or APK build was changed as part of this design batch.
 
 ### Canonical hero portrait concept generated
 A dedicated portrait reference has been generated: chestnut-brown wavy-haired mage, purple-and-gold cloak, compass/star insignia, glowing violet-blue orb, and magical academy at sunset. This is the current canonical visual direction for the hero, subject to future user review; it is a concept illustration, not yet a set of separated customization layers.
+
+
+### Canonical hero portrait concept generated
+A dedicated portrait reference has been generated: chestnut-brown wavy-haired mage, purple-and-gold cloak, compass/star insignia, glowing violet-blue orb, and magical academy at sunset. This is the current canonical visual direction for the hero, subject to future user review; it is a concept illustration, not yet a set of separated customization layers.
