@@ -146,3 +146,13 @@ Status: detailed design specification for high-fidelity mockups. The images disc
 - Illustrated backgrounds need a subtle dark or light scrim behind text when contrast requires it.
 - Screen concepts must not hardcode sample dates, progress, currencies, or character stats into production UI.
 - The five-screen showcase communicates the overall visual relationship; individual mockups and component states remain the source of detailed layout decisions.
+
+
+### Journal visual concept — composition target
+- Header: “Журнал” with month navigation and a restrained archive emblem.
+- Calendar: a clean seven-column grid on a parchment or muted-plum surface; selected day is outlined and filled, activity markers use distinct symbols.
+- Filters: compact chips for All / Habits / Tasks / Goals / Notes, with clear selected state.
+- Selected-day agenda: legible rows with completion state, type, and time; avoid placing text over illustration.
+- Insights: two or three compact cards below the agenda, using one chart style and clear period labels.
+- Decoration: subtle botanical corners, pressed-flower motifs, archive stamps; no large hero artwork competing with the calendar.
+- The calendar and selected-day list must remain the dominant, fully usable elements.
