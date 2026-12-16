@@ -10,7 +10,9 @@ A world shaped by your actions.
 - Every visible control must have a real action; unfinished systems must be clearly labelled rather than presented as working.
 
 ## Approved experience
-- Visual direction: hybrid illustrated fantasy, arcane symbols, and modern RPG interface.
+- Visual direction: stylized high fantasy with beautiful painterly illustration as the primary look, a measured storybook/cartoon influence, and realistic material/lighting details only as accents.
+- Art direction guardrails: no anime, manga, chibi, anime-style eyes, or anime character proportions; avoid photorealism as the dominant look. Prefer expressive western-style fantasy illustration, rich painted environments, elegant stylized characters, ornate illustrated objects, and a cohesive premium RPG interface.
+- Visual balance target: roughly 65% painterly fantasy illustration, 25% storybook/stylized cartoon influence, and 10% realistic material/lighting detail. This is an art-direction guide, not a literal asset quota.
 - Audio: optional music and sound effects, independently switchable.
 - Economy: resources, rarity, crafting, recipes, and merchants.
 - Story: adaptive campaigns, free exploration, and user-authored quest lines.
@@ -73,10 +75,19 @@ A world shaped by your actions.
 - [ ] Familiars, pets, and companion progression.
 
 ### Polish and release
+- [ ] Establish a consistent stylized high-fantasy art bible (palette, linework, shape language, character proportions, environment treatment, UI ornament rules).
+- [ ] Create original painterly fantasy assets and illustrated environments; keep cartoon influence elegant and avoid anime/manga conventions.
 - [ ] Original visual assets, illustrations, animation, and accessibility pass.
 - [ ] Licensed/original ambient music and separate music/effects controls.
 - [ ] UI, persistence, and progression tests.
 - [ ] Release signing, privacy review, and installable release APK.
+
+## Visual art direction — approved
+- Primary style: polished painterly/stylized high fantasy; beautiful drawn illustration rather than photorealistic rendering.
+- Secondary influence: tasteful storybook and western-cartoon expressiveness, especially in silhouettes, creatures, props, and environmental storytelling.
+- Realism is limited to supporting material cues (metal, leather, stone, fabric, lighting); it must not dominate the overall image.
+- Explicit exclusions: anime, manga, chibi, anime facial conventions, and photorealism-first presentation.
+- Apply consistently to the app icon, onboarding, Today/Journaling UI accents, map, locations, character portraits, NPCs, familiars, artifacts, and campaign illustrations.
 
 ## Current implementation note
 The current Android app is an early foundation, not a finished game. Sound effects use Android's built-in tone generator; background music is not yet implemented. Manual step rewards use the highest recorded daily total to avoid duplicate distance and XP when the user edits the entry downward and later corrects it upward.
