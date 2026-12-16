@@ -45,6 +45,7 @@ A world shaped by your actions.
 - [x] No Huawei Health SDK, provider permissions, or Huawei app registration requirement.
 - [x] Optional built-in sound effects with an in-app toggle.
 - [ ] Verify a clean Android build and install/run the APK on a physical device.
+- [x] Add a confirmation step before deleting tasks, habits, and quests.
 - [ ] Harden date rollover, editing, validation, backup, and data migration.
 
 ### Life Tracker — next
@@ -77,6 +78,8 @@ A world shaped by your actions.
 ### Polish and release
 - [ ] Establish a consistent stylized high-fantasy art bible (palette, linework, shape language, character proportions, environment treatment, UI ornament rules).
 - [ ] Create original painterly fantasy assets and illustrated environments; keep cartoon influence elegant and avoid anime/manga conventions.
+- [x] Define and document the approved art direction in `VISUAL_ART_DIRECTION.md`.
+- [x] Begin UI polish with layered fantasy card surfaces and ornamental section headers.
 - [ ] Original visual assets, illustrations, animation, and accessibility pass.
 - [ ] Licensed/original ambient music and separate music/effects controls.
 - [ ] UI, persistence, and progression tests.
