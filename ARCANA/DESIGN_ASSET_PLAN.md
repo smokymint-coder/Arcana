@@ -118,3 +118,39 @@ ARCANA should feel like opening a beautifully illustrated personal journal that 
 5. Produce Journal botanical/archive decoration.
 6. Produce screen-specific hero/background illustrations and responsive crops.
 7. Validate contrast, file sizes, localization fit, and reuse before app integration.
+
+
+## Original concept-art batch — visual production pass
+
+Approved direction: painterly storybook fantasy, rich but readable, mixed plum/evergreen/blue/amber palettes, antique-gold ornament, no anime/manga/chibi styling. The following are concept-art briefs and reusable visual references, not production-ready transparent sprites or Android resources.
+
+### Canonical world atlas
+- One coherent hand-painted continent/region map with readable coastlines, rivers, forests, mountains, lakes, roads, and distinct landmarks.
+- Core landmarks: Wayfarer's Crossroads, Whispering Woods, Glasslake, Academy of Ashes, Sea of Stars, and ancient ruins.
+- Use one consistent map perspective and terrain scale; reserve clear negative space for labels, route markers, and progress overlays.
+- Produce a clean map plate separately from UI labels so localization does not require repainting artwork.
+
+### Canonical hero
+- Establish one consistent original mage protagonist in a three-quarter bust portrait and full-body reference.
+- Maintain the same facial identity, hair silhouette, cloak design, and emblem across screens.
+- Appearance customizations should be separable design layers in later production: hairstyle, hair color, eyes, outfit, cloak, accessories.
+- Avoid anime facial proportions and chibi anatomy; use expressive illustrated realism with soft painterly edges.
+
+### Canonical Sanctum
+- One exterior tower illustration and a consistent interior architectural language.
+- Room concepts: Study, Workshop, Greenhouse, Trophy Gallery, Familiar Nook.
+- Keep silhouettes and lighting coherent so room thumbnails feel like the same building.
+
+### Familiars
+- Create a small original companion family with consistent proportions and material rendering: fox, owl, small dragon, and woodland spirit.
+- Each companion needs a neutral portrait, full-body pose, and a simple progression-stage variation.
+- Companion designs must remain legible at small card sizes and must not imitate recognizable copyrighted characters.
+
+### Shared icon and object language
+- UI icons: tracker, calendar, focus timer, steps, goal, reward, map, compass, quest, equipment, skill, familiar, tower room, crafting, collection, settings.
+- Item icons: book, cloak, staff, ring, potion, herb, crystal, artifact, key, ingredient pouch.
+- State symbols: available, selected, completed, locked, new, equipped, insufficient resources.
+- Icons should use a consistent silhouette, outline weight, lighting direction, and restrained metallic accent.
+
+### Production caveat
+Concept-art images are visual references only. Before app integration, assets need individual crops/redraws, transparent exports where appropriate, consistent dimensions, compression, localization-safe composition, and licensing/ownership review. Do not treat generated concept sheets as ready-to-ship UI assets.
