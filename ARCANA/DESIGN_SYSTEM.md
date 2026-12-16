@@ -76,16 +76,35 @@ Navigation rules:
 
 ### TODAY — the daily command center
 Purpose: understand the day and complete actions quickly.
-Order:
-1. Date, greeting, compact level/XP summary (secondary to daily work).
-2. "Plan for today": tasks and habits, sorted by due date/priority with clear completion controls.
-3. Quick actions: add task, add habit, start focus.
-4. Daily steps entry and map-distance/XP explanation.
-5. Goals with measurable progress and an explicit completion reward state.
-6. Optional compact adventure prompt, never above the core daily plan.
 
-States: empty day, partially complete, all done, overdue item, no goals, goal achieved/reward claimed.
-Important: goal completion must show the reward once and persist claim state; never repeatedly award on redraw.
+Approved composition:
+- Illustrated diary layout: the screen feels like opening a personal magical daily journal, not a generic dashboard.
+- Adaptive header changes its greeting, lighting, and decorative mood by time of day (morning / daytime / evening / night). It must not infer weather or location.
+- The character appears integrated into the header illustration as a small cameo, not as a separate oversized portrait competing with the tracker.
+- Date and greeting remain clear; level and XP are present but visually secondary.
+- A compact, optional “Focus of the day” block sits below the header. It can be edited or dismissed and must never be required to use the planner.
+- “Plan for today” is the main working area: tasks and habits with clear completion controls, due time, priority, and recurrence metadata. It must be obvious what the phrase means and what needs doing next.
+- Quick actions: add task, add habit, start focus.
+- Daily steps entry shows the entered step count, converted map distance, and XP in a transparent, understandable way.
+- Goals show measurable progress and an explicit completion reward state.
+- Optional compact adventure prompt appears after tracker essentials, never above the daily plan.
+
+Content order:
+1. Adaptive illustrated diary header with date, greeting, character cameo, compact level/XP.
+2. Optional compact Focus of the day.
+3. Plan for today — tasks and habits.
+4. Quick actions.
+5. Daily steps and map progress.
+6. Goals and reward status.
+7. Optional adventure prompt.
+
+Required states and behavior:
+- Empty day, partially complete, all done, overdue item, no goals, goal achieved/reward claimed.
+- Focus of the day can be edited, collapsed, or hidden without affecting tasks and habits.
+- “Plan for today” must explain its contents with clear section labels, counts, and empty-state guidance.
+- Goal completion grants its reward once only; claimed state persists and is visible.
+- Header decoration and character artwork must not push the main tracker content too far below the fold.
+- On small screens, preserve the order and make the tracker usable without excessive scrolling.
 
 ### JOURNAL — review and understand patterns
 - Calendar with clear markers for habit completion, task due dates, and logged activity.
