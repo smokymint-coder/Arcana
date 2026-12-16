@@ -49,7 +49,7 @@ A world shaped by your actions.
 - [ ] Harden date rollover, editing, validation, backup, and data migration.
 
 ### Life Tracker — next
-- [x] Habit recurrence options (daily, weekdays, weekly) with schedule-aware streak calculation; advanced custom weekday selection remains pending.
+- [x] Habit recurrence options (daily, weekdays, weekly, and user-selected weekdays) with schedule-aware streak calculation.
 - [x] Persistent per-habit completion dates and current streak display (initial history foundation).
 - [x] Monthly habit calendar with completion-day indicators and overview counts; full task calendar/schedule view remains pending.
 - [x] Task/habit/quest categories, priority levels, and optional due dates in the create flow; editable metadata, goals, and reminders remain pending.
