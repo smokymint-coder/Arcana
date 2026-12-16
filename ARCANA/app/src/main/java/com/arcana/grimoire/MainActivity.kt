@@ -270,9 +270,9 @@ private fun Arcana(context: Context) {
         items(habits, key = { it.id }) { e ->
             EntryRow(e, tr, { onToggle(e) }, { onRemove(e) })
             val dates = habitHistory[e.id].orEmpty()
-            val streak = currentStreak(dates)
+            val streak = currentStreak(dates, e.recurrence)
             Row(Modifier.fillMaxWidth().padding(start = 44.dp, end = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("Серия: $streak дн. · ${e.recurrence}","Streak: $streak days · ${e.recurrence}"), color = Violet, fontSize = 10.sp)
+                Text(tr("Серия: $streak дн. · ${when(e.recurrence){"Daily"->"ежедневно";"Weekdays"->"будни";"Weekly"->"еженедельно";else->"без повтора"}}","Streak: $streak days · ${e.recurrence}"), color = Violet, fontSize = 10.sp)
                 Text(tr("Выполнено: ${dates.size} дней","Completed: ${dates.size} days"), color = TextMuted, fontSize = 10.sp)
             }
         }
@@ -391,7 +391,10 @@ private fun EntryRow(e: Entry, tr: (String,String)->String, onClick: ()->Unit, o
             null, tint = Gold
         )
         Spacer(Modifier.width(10.dp))
-        Text(e.title, color = if (e.done) TextMuted else TextMain, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(e.title, color = if (e.done) TextMuted else TextMain)
+            Text(e.category, color = TextMuted, fontSize = 9.sp)
+        }
         Column(horizontalAlignment = Alignment.End) {
             Text(if (e.done) "✓" else if (e.kind == "quest") "+20 XP" else "+10 XP", color = Gold, fontSize = 11.sp)
             if (e.dueDate.isNotBlank()) Text(e.dueDate, color = TextMuted, fontSize = 9.sp)
@@ -440,12 +443,31 @@ private fun recordCompletionDate(p: android.content.SharedPreferences, id: Long,
     }
 }
 
-private fun currentStreak(dates: List<String>): Int {
+private fun currentStreak(dates: List<String>, recurrence: String = "Daily"): Int {
     val completed = dates.toHashSet()
     var day = java.time.LocalDate.now()
+    if (recurrence == "Weekly") {
+        val latest = dates.mapNotNull { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }.maxOrNull() ?: return 0
+        if (java.time.temporal.ChronoUnit.DAYS.between(latest, day) > 7) return 0
+        var cursor = latest
+        var streak = 0
+        while (cursor.toString() in completed) {
+            streak++
+            cursor = cursor.minusWeeks(1)
+        }
+        return streak
+    }
     if (day.toString() !in completed) day = day.minusDays(1)
     var streak = 0
-    while (day.toString() in completed) { streak++; day = day.minusDays(1) }
+    while (true) {
+        if (recurrence == "Weekdays" && day.dayOfWeek.value >= 6) {
+            day = day.minusDays(1)
+            continue
+        }
+        if (day.toString() !in completed) break
+        streak++
+        day = day.minusDays(1)
+    }
     return streak
 }
 
