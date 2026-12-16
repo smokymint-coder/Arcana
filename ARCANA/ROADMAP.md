@@ -49,10 +49,11 @@ A world shaped by your actions.
 - [ ] Harden date rollover, editing, validation, backup, and data migration.
 
 ### Life Tracker — next
-- [ ] Recurring habits and streaks.
+- [ ] Recurring habits and schedules.
+- [x] Persistent per-habit completion dates and current streak display (initial history foundation).
 - [ ] Calendar and schedule views.
 - [ ] Goals, reminders, categories, priorities, and due dates.
-- [ ] Activity history and weekly/monthly analytics.
+- [ ] Full activity history and weekly/monthly analytics (habit completion history is the first implemented data source).
 - [ ] Export/import and backup/restore.
 - [ ] Reliable background focus timer and notification controls.
 
@@ -98,3 +99,7 @@ The current Android app is an early foundation, not a finished game. Sound effec
 
 ## RPG foundations implementation note
 The first playable RPG foundation is now connected to the Character and World tabs. Character progression uses one attribute point per level; equipment modifies attack and defence; inventory and equipped slots persist locally. The World atlas unlocks five named regions from accumulated walking distance, and a three-encounter expedition grants gold, materials, gear, crystals, XP, and exploration discipline progress. A crossroads merchant sells gear and consumables; a simple potion recipe consumes herbs and ore. This is a functional first RPG loop, not yet the full campaign, tactical combat, or complete economy. UI/device testing remains required.
+
+
+## Life Tracker implementation note
+Habit completions are now recorded as date-keyed history in local preferences, independently of the current checked/unchecked state. The Journal displays each habit's total recorded completion days and current consecutive-day streak. Existing same-day habit completion is migrated into the history when read. This is an initial history layer; recurring schedules, a calendar UI, analytics, backup/restore, and broader activity events remain outstanding.
