@@ -154,3 +154,13 @@ Approved direction: painterly storybook fantasy, rich but readable, mixed plum/e
 
 ### Production caveat
 Concept-art images are visual references only. Before app integration, assets need individual crops/redraws, transparent exports where appropriate, consistent dimensions, compression, localization-safe composition, and licensing/ownership review. Do not treat generated concept sheets as ready-to-ship UI assets.
+
+
+## Concept-art review — first reusable reference batch
+
+Generated concept references now cover:
+- A wide atlas plate with a central academy/castle, forested regions, mountain pass, desert ruins, coastal settlements, observatory, waterways, and route-like paths.
+- A five-screen feature/asset showcase that includes Journal, World, Character, Sanctum, a hero portrait direction, tower room thumbnails, familiar concepts, and a first icon-family direction.
+- A dedicated Journal visual direction with calendar, activity history, filters, and analytics.
+
+These are approved as style references for further refinement, not final production assets. Text, UI labels, dates, map markers, and tiny icon details in generated sheets may be inaccurate and must be recreated as native app UI or individually redrawn assets. The atlas should be treated as a background/terrain reference; live route and unlock markers must be separate app elements.
