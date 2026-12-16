@@ -249,7 +249,7 @@ private fun Arcana(context: Context) {
 }
 
 @Composable private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, goals: List<Goal>, onGoalsChange: (List<Goal>)->Unit, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit, onFocus: ()->Unit) {
-    val tasks = entries.filter { it.kind != "quest" }
+    val tasks = entries.filter { it.kind != "quest" }.sortedWith(compareBy<Entry> { if (it.dueDate.isBlank()) "9999-12-31" else it.dueDate }.thenBy { when (it.priority) { "High" -> 0; "Normal" -> 1; else -> 2 } })
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"), color = TextMuted, letterSpacing = 2.sp, fontSize = 10.sp) }
         item { CardBox {
@@ -558,7 +558,10 @@ private fun EntryRow(e: Entry, tr: (String,String)->String, onClick: ()->Unit, o
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(if (e.done) "✓" else if (e.kind == "quest") "+20 XP" else "+10 XP", color = Gold, fontSize = 11.sp)
-            if (e.dueDate.isNotBlank()) Text(e.dueDate, color = TextMuted, fontSize = 9.sp)
+            if (e.dueDate.isNotBlank()) {
+                val overdue = !e.done && runCatching { java.time.LocalDate.parse(e.dueDate).isBefore(java.time.LocalDate.now()) }.getOrDefault(false)
+                Text(if (overdue) tr("Просрочено","Overdue") else e.dueDate, color = if (overdue) Color(0xFFE28B83) else TextMuted, fontSize = 9.sp)
+            }
             Text(tr(when(e.priority){"High"->"Высокий";"Low"->"Низкий";else->"Обычный"},e.priority), color = if(e.priority=="High") Color(0xFFE28B83) else TextMuted, fontSize = 9.sp)
         }
         if (onEdit != null) IconButton(onClick = onEdit) { Icon(Icons.Rounded.Edit, tr("Изменить","Edit"), tint = Violet) }
