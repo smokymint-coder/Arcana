@@ -261,7 +261,15 @@ private fun Arcana(context: Context) {
 }
 
 @Composable private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, goals: List<Goal>, onGoalsChange: (List<Goal>)->Unit, onGoalReward: (Int)->Unit, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit, onFocus: ()->Unit) {
-    val tasks = entries.filter { it.kind != "quest" }.sortedWith(compareBy<Entry> { if (it.dueDate.isBlank()) "9999-12-31" else it.dueDate }.thenBy { when (it.priority) { "High" -> 0; "Normal" -> 1; else -> 2 } })
+    val today = java.time.LocalDate.now()
+    val tasks = entries.filter { entry ->
+        entry.kind != "quest" && (entry.kind == "habit" || entry.dueDate.isBlank() ||
+            runCatching { !java.time.LocalDate.parse(entry.dueDate).isAfter(today) }.getOrDefault(true))
+    }.sortedWith(compareBy<Entry> { if (it.dueDate.isBlank()) "9999-12-31" else it.dueDate }.thenBy { when (it.priority) { "High" -> 0; "Normal" -> 1; else -> 2 } })
+    val upcoming = entries.filter { entry ->
+        entry.kind != "quest" && entry.kind != "habit" && entry.dueDate.isNotBlank() &&
+            runCatching { java.time.LocalDate.parse(entry.dueDate).isAfter(today) }.getOrDefault(false)
+    }.sortedBy { it.dueDate }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"), color = TextMuted, letterSpacing = 2.sp, fontSize = 10.sp) }
         item { CardBox {
@@ -303,6 +311,25 @@ private fun Arcana(context: Context) {
         item { Text(tr("Здесь собраны задачи и привычки. Срок и приоритет влияют на порядок; отметь запись галочкой, когда выполнишь.","Your tasks and habits appear here. Due dates and priority affect the order; tick an item when it is complete."), color = TextMuted, fontSize = 11.sp) }
         if (tasks.isEmpty()) item { Empty(tr("Добавь первую задачу или привычку.","Add your first task or habit.")) }
         items(tasks, key = { it.id }) { e -> EntryRow(e, tr, { onToggle(e) }, { onRemove(e) }, { onEdit(e) }) }
+        if (upcoming.isNotEmpty()) {
+            item {
+                Text(tr("ДАЛЬШЕ ПО ПЛАНУ","UPCOMING"), color = TextMain, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 4.dp))
+                Text(tr("Записи с будущей датой не смешиваются с сегодняшними делами.","Items with future due dates stay separate from today's plan."), color = TextMuted, fontSize = 10.sp)
+            }
+            items(upcoming, key = { "upcoming-${it.id}" }) { e ->
+                Row(Modifier.fillMaxWidth().background(Panel.copy(alpha = 0.72f), RoundedCornerShape(14.dp)).padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Event, null, tint = Violet)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(e.title, color = TextMain, fontSize = 13.sp)
+                        Text(e.category, color = TextMuted, fontSize = 9.sp)
+                    }
+                    Text(e.dueDate, color = Violet, fontSize = 10.sp)
+                    IconButton(onClick = { onEdit(e) }) { Icon(Icons.Rounded.Edit, tr("Изменить","Edit"), tint = Violet) }
+                }
+            }
+        }
     }
 }
 
