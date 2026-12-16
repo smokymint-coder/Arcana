@@ -129,3 +129,20 @@ Status: detailed design specification for high-fidelity mockups. The images disc
 - [ ] Empty, loading, error, locked, completed, and reward-claimed states are designed.
 - [ ] Motion and sound are optional and have accessible alternatives.
 - [ ] No static mockup is mistaken for a working interactive screen.
+
+
+## Visual mockup review notes — first pass
+
+### Today visual concept
+- Approved direction for exploration: illustrated diary header with a warm sunrise landscape, consistent hero cameo, and a compact companion.
+- Parchment “Plan for today” panel is the functional focal point; task rows and quick actions should remain visually dominant.
+- Steps and goal cards sit below the main plan; the adventure dispatch remains secondary.
+- Keep XP, daily completion, and steps readable without decorative overlays.
+- The concept image is not a final layout: the actual implementation must use live data, dynamic date/time, and real task states.
+
+### Shared visual review notes
+- Deep plum / antique gold is the unifying frame, not the background for every dense information block.
+- Parchment surfaces are reserved for high-frequency reading and editing.
+- Illustrated backgrounds need a subtle dark or light scrim behind text when contrast requires it.
+- Screen concepts must not hardcode sample dates, progress, currencies, or character stats into production UI.
+- The five-screen showcase communicates the overall visual relationship; individual mockups and component states remain the source of detailed layout decisions.
