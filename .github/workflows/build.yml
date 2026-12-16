@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'ARCANA-Android-Project-FIXED.zip'
+      - 'ARCANA/**'
       - '.github/workflows/build.yml'
 
 jobs:
