@@ -86,7 +86,11 @@ private fun Arcana(context: Context) {
                 p.edit().putBoolean(rewardKey, true).apply()
                 playRewardSound()
             }
+            recordCompletionDate(p, e.id, todayKey)
             if (e.kind == "habit") p.edit().putString("habitDoneDate:${e.id}", todayKey).apply()
+        } else if (e.kind == "habit") {
+            // Unchecking changes today's visible state, but never erases the historical completion.
+            p.edit().remove("habitDoneDate:${e.id}").apply()
         }
     }
 
@@ -124,7 +128,7 @@ private fun Arcana(context: Context) {
                         onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) },
                         onAdd = { addKind = "task"; draft = ""; dialog = true },
                         onFocus = { playUiSound(); if (focusStart == 0L) { focusStart = System.currentTimeMillis(); p.edit().putLong("focusStart", focusStart).apply() } else { focusStart = 0L; p.edit().putLong("focusStart", 0L).apply() } })
-                    1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) }, onAdd = { addKind = "habit"; draft = ""; dialog = true })
+                    1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, habitHistory = entries.filter { it.kind == "habit" }.associate { it.id to readCompletionDates(p, it.id) }, onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) }, onAdd = { addKind = "habit"; draft = ""; dialog = true })
                     2 -> RpgEngineScreen(context, tr, "world", hero, level, xp, mana, manualSteps, worldMeters, quests = entries.filter { it.kind == "quest" }, onAddQuest = { addKind = "quest"; draft = ""; dialog = true }, onQuestToggle = { e -> toggleEntry(e) }, onQuestRemove = { e -> removeEntry(e) }, onManaChange = { mana = it; p.edit().putInt("mana", it).apply() }, onXpReward = { award(it) })
                     3 -> RpgEngineScreen(context, tr, "character", hero, level, xp, mana, manualSteps, worldMeters, onManaChange = { mana = it; p.edit().putInt("mana", it).apply() }, onXpReward = { award(it) })
                     else -> Sanctum(tr, mana, { mana = (mana + 10).coerceAtMost(100); p.edit().putInt("mana", mana).apply() }, soundEffectsOn, { soundEffectsOn = it; p.edit().putBoolean("soundEffectsOn", it).apply(); if (it) sound.startTone(ToneGenerator.TONE_PROP_ACK, 90) }, tr("Мастерская","Workshop"))
@@ -226,13 +230,21 @@ private fun Arcana(context: Context) {
     }
 }
 
-@Composable private fun Journal(tr: (String,String)->String, notes: String, onNotes: (String)->Unit, habits: List<Entry>, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit) {
+@Composable private fun Journal(tr: (String,String)->String, notes: String, onNotes: (String)->Unit, habits: List<Entry>, habitHistory: Map<Long,List<String>>, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Title(tr("ГРИМУАР","JOURNAL"), tr("Записи и привычки","Notes & habits")) }
         item { CardBox { Text(tr("ЛИЧНЫЕ ЗАПИСИ","PERSONAL NOTES"), color = Gold, fontSize = 10.sp, letterSpacing = 2.sp); OutlinedTextField(value = notes, onValueChange = onNotes, modifier = Modifier.fillMaxWidth().heightIn(min = 130.dp), placeholder = { Text(tr("Запиши мысли, идеи и открытия...","Capture thoughts, ideas and discoveries...")) }) } }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(tr("ПРИВЫЧКИ","HABITS"), color = TextMain, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Новая","New"), color = Gold) } } }
         if (habits.isEmpty()) item { Empty(tr("Создай привычку, чтобы отслеживать регулярность.","Create a habit to track consistency.")) }
-        items(habits, key = { it.id }) { e -> EntryRow(e, tr, { onToggle(e) }, { onRemove(e) }) }
+        items(habits, key = { it.id }) { e ->
+            EntryRow(e, tr, { onToggle(e) }, { onRemove(e) })
+            val dates = habitHistory[e.id].orEmpty()
+            val streak = currentStreak(dates)
+            Row(Modifier.fillMaxWidth().padding(start = 44.dp, end = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("Серия: $streak дн.","Streak: $streak days"), color = Violet, fontSize = 10.sp)
+                Text(tr("Выполнено: ${dates.size} дней","Completed: ${dates.size} days"), color = TextMuted, fontSize = 10.sp)
+            }
+        }
     }
 }
 
@@ -375,5 +387,32 @@ private fun EntryRow(e: Entry, tr: (String,String)->String, onClick: ()->Unit, o
         )
     }
 }
+private fun readCompletionDates(p: android.content.SharedPreferences, id: Long): List<String> = try {
+    val raw = p.getString("completionDates:$id", "[]") ?: "[]"
+    val a = JSONArray(raw)
+    val dates = (0 until a.length()).map { a.optString(it) }.filter { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }.toMutableSet()
+    // One-time migration: preserve the currently stored habit completion as history.
+    p.getString("habitDoneDate:$id", null)?.let { dates.add(it) }
+    dates.sorted()
+} catch (_: Exception) { emptyList() }
+
+private fun recordCompletionDate(p: android.content.SharedPreferences, id: Long, date: String) {
+    val dates = readCompletionDates(p, id).toMutableSet()
+    if (dates.add(date)) {
+        val a = JSONArray()
+        dates.sorted().forEach { a.put(it) }
+        p.edit().putString("completionDates:$id", a.toString()).apply()
+    }
+}
+
+private fun currentStreak(dates: List<String>): Int {
+    val completed = dates.toHashSet()
+    var day = java.time.LocalDate.now()
+    if (day.toString() !in completed) day = day.minusDays(1)
+    var streak = 0
+    while (day.toString() in completed) { streak++; day = day.minusDays(1) }
+    return streak
+}
+
 private fun readEntries(p: android.content.SharedPreferences): List<Entry> = try { val a = JSONArray(p.getString("entries", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Entry(o.getLong("id"), o.getString("title"), o.optBoolean("done"), o.optString("kind","task")) } } catch (_: Exception) { emptyList() }
 private fun writeEntries(entries: List<Entry>): String { val a = JSONArray(); entries.forEach { a.put(JSONObject().put("id",it.id).put("title",it.title).put("done",it.done).put("kind",it.kind)) }; return a.toString() }
