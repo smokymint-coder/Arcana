@@ -106,12 +106,64 @@ Required states and behavior:
 - Header decoration and character artwork must not push the main tracker content too far below the fold.
 - On small screens, preserve the order and make the tracker usable without excessive scrolling.
 
-### JOURNAL — review and understand patterns
-- Calendar with clear markers for habit completion, task due dates, and logged activity.
-- Selected-day agenda with filters by item type.
-- Week/month summaries and readable charts with labels and units.
-- Habit detail: recurrence, streak, completion history.
-- Keep notes/journal writing calm and readable; avoid excessive ornament behind text.
+### JOURNAL — the personal archive
+Purpose: help the user understand progress over time, notice patterns, and reflect without turning the screen into a wall of charts.
+
+Approved visual direction:
+- The screen resembles a beautifully kept magical archive / spellbook: warm paper surfaces, ink-like text, muted violet details, brass markers, and restrained botanical accents.
+- The calendar is the main visual anchor. Decorative details stay around its edges and never reduce date legibility.
+- Use a hybrid layout: illustrated section header, practical calendar and filters, then compact analytical cards.
+- Keep the same component language as Today, but make Journal calmer and more reflective.
+
+Content order:
+1. Archive header with month/year and a small changing seasonal or botanical motif.
+2. Month calendar with clear navigation and a visible selected date.
+3. Compact legend and filters: All, Habits, Tasks, Goals, Notes.
+4. Selected-day activity list, grouped by time or type when useful.
+5. Period summary switch: Week / Month.
+6. Analytics cards: completion rate, habit consistency, focus time, steps, and goal progress.
+7. Habit insight/detail entry and journal notes.
+
+Calendar behavior:
+- Each date cell remains uncluttered; use small dots, corner marks, or subtle fills to show activity types.
+- Distinguish completed habits, completed tasks, due items, and days with notes without relying on color alone.
+- Selecting a date updates the agenda below without leaving the screen.
+- Today and the selected date have distinct treatments.
+- Month navigation must preserve the selected day where possible and explain when a date is outside the visible month.
+- Provide a clear empty state for dates with no activity and a one-tap route to add a note or task.
+
+Selected-day agenda:
+- Show the date in a human-readable heading and a concise completion count.
+- Each entry links back to its source task, habit, goal, or note.
+- Completion state and timestamps are visible where relevant.
+- Filters must be reversible and must not hide the fact that other activity exists.
+- Editing or deleting an entry follows the same confirmation and persistence rules as elsewhere.
+
+Analytics:
+- Week / Month is a clear segmented switch; every chart states its period, unit, and what is counted.
+- Use simple bars or lines with readable labels, not decorative chart effects.
+- Completion rate must define its denominator (scheduled items, not every item ever created).
+- Habit consistency respects each habit's recurrence schedule; unscheduled days are not failures.
+- Focus time shows total duration and, where possible, session count.
+- Steps show daily totals and period trend; map distance and XP can be shown as secondary RPG context.
+- Goal progress shows current value against target and whether the completion reward was claimed.
+- Avoid misleading averages when there is insufficient data; explain “not enough data yet”.
+
+Habit detail:
+- Show recurrence schedule, current streak, best streak, completion history, and a calendar heatmap or compact history grid.
+- Missed days count only when the habit was scheduled.
+- Allow switching between habits without losing the selected period.
+- Show a short, factual insight only when supported by recorded data; do not invent motivational diagnoses.
+
+Journal notes:
+- Notes are readable on a calm paper-like surface with minimal decoration behind text.
+- Notes can be associated with a date and optionally linked to a task, goal, or habit.
+- Empty state invites a short reflection but never forces daily journaling.
+
+Required states and quality:
+- No activity yet, date with no entries, partially completed day, fully completed day, filtered-empty result, and insufficient analytics data.
+- Support long Russian labels, small screens, large text, and accessible chart descriptions.
+- Do not fabricate historical records; imported backup data and locally recorded events must be distinguishable when needed.
 
 ### WORLD — illustrated exploration
 - Large painterly map with legible region names, paths, current position, locked/unlocked states.
