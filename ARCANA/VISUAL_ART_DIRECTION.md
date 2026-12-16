@@ -6,6 +6,12 @@ This document is the visual source of truth for all future ARCANA screens and as
 ### Core identity
 ARCANA should feel like a beautifully illustrated fantasy world presented through a polished, usable mobile life-tracker. The interface is atmospheric, tactile, warm, and magical without sacrificing clarity or speed.
 
+### Approved palette and interface direction
+- Palette: mixed by product area. Today/Journal use warm parchment and muted plum; World uses forest/dusk tones; Character uses heroic plum/midnight tones; Sanctum uses cozy aubergine, wood, stone, and candlelit accents. Shared semantic colors, typography, borders, and controls unify all areas.
+- Visual density: rich, with layered cards, ornaments, emblems, and contextual illustrations, while preserving whitespace, scanability, and clear touch targets.
+- Illustration mix: painterly environments, storybook/stylized cartoon characters and creatures, and selective detailed material rendering.
+- Interface: hybrid modern tracker patterns within a fantasy visual language. Routine actions must remain fast and obvious.
+
 ### Style balance
 - 65% painterly fantasy illustration: hand-painted environments, atmospheric light, layered landscapes, expressive silhouettes, rich but controlled detail.
 - 25% storybook/stylized cartoon influence: readable shapes, charming creatures and props, expressive poses, approachable character design.
