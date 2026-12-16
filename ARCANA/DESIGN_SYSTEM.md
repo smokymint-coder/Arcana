@@ -219,12 +219,63 @@ Required states and quality:
 - Do not require network access or location permissions for step-based travel.
 - Preserve the same progress and reward rules across Today, World, and Journal.
 
-### CHARACTER — identity and progression
-- Prominent illustrated portrait; selectable appearance options should eventually use coherent original portrait art, not only generic icons.
-- Separate appearance, equipment, attributes, skills/disciplines, and companions into understandable sections.
-- Equipment comparison shows exactly what changes (attack, defence, bonuses).
-- Level-up and reward moments explain what changed and what can be selected.
-- Do not imply full visual customization until actual assets and options exist.
+### CHARACTER — the hero's journal
+Purpose: make the character feel personal and rewarding to develop, while keeping statistics, equipment, and progression easy to understand.
+
+Approved visual direction:
+- A beautifully illustrated character portrait is the visual anchor: painterly fantasy rendering with expressive storybook proportions, detailed clothing and materials, and a coherent original art style.
+- No anime/manga facial conventions, oversized anime eyes, chibi proportions, or photorealistic portrait treatment.
+- The hero is shown against a restrained atmospheric backdrop that changes subtly with chosen theme or progression; the backdrop must not compete with controls.
+- Use warm parchment and muted neutral panels for information, with plum, midnight blue, antique gold, and jewel-tone accents.
+- Character art should feel like a personal illustrated RPG profile, not a generic avatar picker.
+
+Content order:
+1. Hero portrait panel with character name, chosen title, level, XP progress, and a clear edit-appearance action.
+2. Compact progression summary: available attribute points, current discipline, and key derived stats.
+3. Section navigation: Appearance / Equipment / Attributes / Disciplines / Companions.
+4. Contextual content for the selected section.
+5. Recent level-up, equipment, or companion activity where useful.
+
+Appearance:
+- Allow the user to choose from coherent original options: face/portrait base, hairstyle, hair color, skin tone, eye color, clothing, and a small set of accessories, as the asset library supports them.
+- Present choices as visual thumbnails with names or accessible labels; selected choices have a clear outline/check state.
+- Preview changes before applying and provide a reset-to-saved-look action.
+- Keep the character recognizably consistent across portrait, map cameo, expedition scenes, and reward moments.
+- If a choice category has no actual art assets yet, show it as unavailable or coming later; never present a non-functional picker.
+- Avoid implying unrestricted character creation if the available options are a limited preset set.
+
+Equipment:
+- Use clear slots with illustrated item thumbnails: head, body, hands, accessory, and other supported slots.
+- Each equipped item shows rarity, name, and relevant effect in plain language.
+- Selecting an item opens a comparison against the currently equipped item, with exact stat deltas and any set or special effects.
+- Equip/unequip actions require clear feedback and update derived stats immediately.
+- Locked slots and unavailable item types are explicitly labelled rather than appearing interactive.
+
+Attributes and progression:
+- Show level, current XP, XP needed for the next level, and available attribute points.
+- Explain each attribute in plain language and show both base value and any equipment bonus where applicable.
+- Spending a point previews the resulting value before confirmation; prevent spending more points than are available.
+- Level-up feedback lists the points or unlocks received and offers a clear next action.
+- Keep progression history factual and persistent; do not silently reset or overwrite a build.
+
+Disciplines and skills:
+- Present magical disciplines as a small, readable set of paths with distinct iconography and color accents.
+- Each skill card states its effect, requirement, current rank, and next-rank cost.
+- Locked skills explain the exact level, item, or prerequisite required.
+- Do not show a skill as usable until its effect is implemented and its state can be saved.
+
+Companions:
+- Give each available companion an original storybook-style portrait, name, short personality description, and role.
+- Show relationship/progression only when supported by saved interactions.
+- Companion abilities and bonuses must state their exact effect and whether they are active.
+- Empty state introduces how companions may be found later without pretending one has already joined.
+- Keep familiars and pets visually distinct from human NPC companions where both systems exist.
+
+Required states and quality:
+- First character setup, default appearance, editing preview, saved appearance, no available points, unspent points, empty equipment slots, item comparison, level-up, and no companions.
+- All sections must work with keyboard/screen-reader navigation and readable labels; do not rely on portrait color alone to communicate selection.
+- Support small screens with portrait above the section controls and compact stat summaries.
+- Character appearance, equipment, and progression must persist across app restarts and remain consistent wherever the hero appears.
 
 ### SANCTUM — personal magical space
 - Illustrated tower/home overview with rooms as navigable destinations.
