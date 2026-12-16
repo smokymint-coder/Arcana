@@ -263,49 +263,78 @@ private fun Arcana(context: Context) {
 
 @Composable
 private fun ArcanaIllustratedHeader(tr: (String,String)->String, hero: String, level: Int, xp: Int) {
-    val shape = RoundedCornerShape(24.dp)
-    Box(Modifier.fillMaxWidth().height(238.dp)
-        .background(Brush.verticalGradient(listOf(Color(0xFF49395F), Color(0xFF282139), Color(0xFF171522))), shape)
-        .border(1.dp, Color(0xFF806A91), shape)) {
+    val shape = RoundedCornerShape(26.dp)
+    Box(
+        Modifier.fillMaxWidth().height(252.dp)
+            .background(Brush.verticalGradient(listOf(Color(0xFF55446A), Color(0xFF30263F), Color(0xFF171522))), shape)
+            .border(1.dp, Color(0xFF9B80A7), shape)
+    ) {
         Canvas(Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            drawCircle(Color(0xFFE7D39A).copy(alpha = 0.16f), radius = h * 0.34f, center = androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.36f))
-            drawCircle(Color(0xFFF0DDA8), radius = h * 0.16f, center = androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.36f))
-            val stars = listOf(0.12f to 0.24f, 0.34f to 0.17f, 0.54f to 0.30f, 0.91f to 0.18f, 0.62f to 0.12f)
-            stars.forEachIndexed { i, p -> drawCircle(Color(0xFFFFE8B4).copy(alpha = 0.75f), radius = if (i % 2 == 0) 2.4f else 1.5f, center = androidx.compose.ui.geometry.Offset(w * p.first, h * p.second)) }
-            val far = androidx.compose.ui.graphics.Path().apply {
-                moveTo(0f, h * 0.70f); lineTo(w * 0.20f, h * 0.40f); lineTo(w * 0.34f, h * 0.63f)
-                lineTo(w * 0.51f, h * 0.35f); lineTo(w * 0.72f, h * 0.70f); lineTo(w, h * 0.48f); lineTo(w, h); lineTo(0f, h); close()
+            val w=size.width; val h=size.height
+            val moon=androidx.compose.ui.geometry.Offset(w*.78f,h*.34f)
+            drawCircle(Color(0xFFE7C98E).copy(alpha=.12f),h*.39f,moon)
+            drawCircle(Color(0xFFE9D5A5).copy(alpha=.18f),h*.29f,moon)
+            drawCircle(Color(0xFFFFE7B5),h*.155f,moon)
+            val stars=listOf(.08f to .20f,.22f to .13f,.39f to .22f,.53f to .12f,.66f to .18f,.91f to .12f,.94f to .34f,.13f to .39f,.47f to .35f)
+            stars.forEachIndexed { i,p ->
+                val c=androidx.compose.ui.geometry.Offset(w*p.first,h*p.second)
+                drawCircle(Color(0xFFFFE9C0).copy(alpha=.75f),if(i%3==0) 2.7f else 1.5f,c)
+                if(i%3==0) { drawLine(Color(0xFFFFE9C0).copy(alpha=.42f),androidx.compose.ui.geometry.Offset(c.x-5,c.y),androidx.compose.ui.geometry.Offset(c.x+5,c.y),1f); drawLine(Color(0xFFFFE9C0).copy(alpha=.42f),androidx.compose.ui.geometry.Offset(c.x,c.y-5),androidx.compose.ui.geometry.Offset(c.x,c.y+5),1f) }
             }
-            drawPath(far, Color(0xFF554968))
-            val near = androidx.compose.ui.graphics.Path().apply {
-                moveTo(0f, h * 0.78f); cubicTo(w * 0.20f, h * 0.56f, w * 0.38f, h * 0.90f, w * 0.58f, h * 0.73f)
-                cubicTo(w * 0.78f, h * 0.55f, w * 0.88f, h * 0.77f, w, h * 0.65f); lineTo(w, h); lineTo(0f, h); close()
+            val distant=androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f,h*.72f); cubicTo(w*.13f,h*.53f,w*.18f,h*.43f,w*.31f,h*.59f)
+                cubicTo(w*.43f,h*.42f,w*.49f,h*.36f,w*.61f,h*.59f)
+                cubicTo(w*.76f,h*.44f,w*.84f,h*.51f,w,h*.40f); lineTo(w,h);lineTo(0f,h);close()
             }
-            drawPath(near, Color(0xFF29263B))
-            drawRect(Color(0xFF171522), topLeft = androidx.compose.ui.geometry.Offset(w * 0.67f, h * 0.52f), size = androidx.compose.ui.geometry.Size(w * 0.055f, h * 0.22f))
-            drawRect(Color(0xFF171522), topLeft = androidx.compose.ui.geometry.Offset(w * 0.655f, h * 0.48f), size = androidx.compose.ui.geometry.Size(w * 0.085f, h * 0.045f))
-            drawLine(Color(0xFFD9BD82).copy(alpha = 0.55f), androidx.compose.ui.geometry.Offset(w * 0.05f, h * 0.91f), androidx.compose.ui.geometry.Offset(w * 0.95f, h * 0.91f), strokeWidth = 1.2f)
+            drawPath(distant,Color(0xFF665675))
+            val mid=androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f,h*.78f); cubicTo(w*.18f,h*.61f,w*.27f,h*.68f,w*.42f,h*.76f)
+                cubicTo(w*.58f,h*.60f,w*.68f,h*.69f,w*.79f,h*.73f)
+                cubicTo(w*.88f,h*.65f,w*.94f,h*.62f,w,h*.67f);lineTo(w,h);lineTo(0f,h);close()
+            }
+            drawPath(mid,Color(0xFF3B304C))
+            // A storybook tower with a steep roof, lit windows and a small observatory.
+            val tx=w*.69f; val base=h*.79f
+            val tower=androidx.compose.ui.graphics.Path().apply {
+                moveTo(tx,base);lineTo(tx+w*.015f,h*.49f);lineTo(tx+w*.09f,h*.49f);lineTo(tx+w*.105f,base);close()
+            }
+            drawPath(tower,Color(0xFF211B30))
+            val roof=androidx.compose.ui.graphics.Path().apply {
+                moveTo(tx-w*.012f,h*.50f);lineTo(tx+w*.052f,h*.405f);lineTo(tx+w*.117f,h*.50f);close()
+            }
+            drawPath(roof,Color(0xFF171522))
+            drawRect(Color(0xFF171522),androidx.compose.ui.geometry.Offset(tx+w*.025f,h*.43f),androidx.compose.ui.geometry.Size(w*.055f,h*.07f))
+            drawCircle(Color(0xFFD8B879),5f,androidx.compose.ui.geometry.Offset(tx+w*.052f,h*.57f))
+            drawCircle(Color(0xFFD8B879),4f,androidx.compose.ui.geometry.Offset(tx+w*.052f,h*.67f))
+            // Foreground fir trees create depth around the tower.
+            for(i in 0..8) {
+                val x=w*(.04f+i*.105f); val y=h*(.82f+(i%3)*.018f); val s=h*(.11f+(i%2)*.035f)
+                val tree=androidx.compose.ui.graphics.Path().apply {
+                    moveTo(x,y-s);lineTo(x-s*.34f,y-s*.48f);lineTo(x-s*.18f,y-s*.48f);lineTo(x-s*.48f,y-s*.12f)
+                    lineTo(x-s*.20f,y-s*.12f);lineTo(x,y);lineTo(x+s*.20f,y-s*.12f);lineTo(x+s*.48f,y-s*.12f)
+                    lineTo(x+s*.18f,y-s*.48f);lineTo(x+s*.34f,y-s*.48f);close()
+                }
+                drawPath(tree,if(i%2==0) Color(0xFF211D31) else Color(0xFF292239))
+            }
+            drawLine(Color(0xFFD9BD82).copy(alpha=.65f),androidx.compose.ui.geometry.Offset(w*.05f,h*.91f),androidx.compose.ui.geometry.Offset(w*.95f,h*.91f),1.2f)
         }
         Column(Modifier.align(Alignment.TopStart).padding(20.dp)) {
-            Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"), color = Color(0xFFE8D9B7), letterSpacing = 1.8.sp, fontSize = 9.sp)
+            Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"),color=Color(0xFFFFE9C8),letterSpacing=1.8.sp,fontSize=9.sp)
             Spacer(Modifier.height(8.dp))
-            Text(tr("Добро пожаловать,","WELCOME BACK,"), color = Color(0xFFE9D9C0), fontSize = 11.sp, letterSpacing = 1.3.sp)
-            Text(hero, color = Color(0xFFFFF4DF), fontSize = 25.sp, fontWeight = FontWeight.Bold)
+            Text(tr("Добро пожаловать,","WELCOME BACK,"),color=Color(0xFFF0E1CD),fontSize=11.sp,letterSpacing=1.3.sp)
+            Text(hero,color=Color(0xFFFFF5E4),fontSize=25.sp,fontWeight=FontWeight.Bold)
         }
-        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 20.dp, vertical = 17.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(tr("Уровень","Level") + " $level", color = Gold, fontWeight = FontWeight.SemiBold)
-                Text("${xp % 100} / 100 XP", color = TextMain, fontSize = 11.sp)
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal=20.dp,vertical=17.dp)) {
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                Text(tr("Уровень","Level")+" $level",color=Gold,fontWeight=FontWeight.SemiBold)
+                Text("${xp%100} / 100 XP",color=TextMain,fontSize=11.sp)
             }
             Spacer(Modifier.height(7.dp))
-            LinearProgressIndicator(progress = { (xp % 100) / 100f }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Gold, trackColor = Color(0xFF554968))
-            Text(tr("Каждое действие меняет этот мир.","Every action shapes this world."), color = Color(0xFFE0D6E6), fontSize = 11.sp, modifier = Modifier.padding(top = 7.dp))
+            LinearProgressIndicator(progress={ (xp%100)/100f },modifier=Modifier.fillMaxWidth().height(7.dp),color=Gold,trackColor=Color(0xFF665675))
+            Text(tr("Каждое действие меняет этот мир.","Every action shapes this world."),color=Color(0xFFF0E4EE),fontSize=11.sp,modifier=Modifier.padding(top=7.dp))
         }
     }
 }
-
 @Composable
 private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, goals: List<Goal>, onGoalsChange: (List<Goal>)->Unit, onGoalReward: (Int)->Unit, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit, onFocus: ()->Unit) {
     val today = java.time.LocalDate.now()
