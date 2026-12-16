@@ -78,7 +78,11 @@ A world shaped by your actions.
 
 ### Polish and release
 - [x] Establish the visual art direction and mixed-palette / rich-density / hybrid-interface design system in `VISUAL_ART_DIRECTION.md` and `DESIGN_SYSTEM.md`.
-- [ ] Create original painterly fantasy assets and illustrated environments; keep cartoon influence elegant and avoid anime/manga conventions.
+- [x] Specify all five destination screens (Today, Journal, World, Character, Sanctum), including layout, interaction states, and accessibility requirements.
+- [x] Define shared draft color tokens, typography direction, component language, responsive rules, brand identity, and visual QA criteria.
+- [x] Add the visual asset inventory and production sequence in `DESIGN_ASSET_PLAN.md`.
+- [x] Create a unified five-screen concept showcase for design discussion; it is a visual reference, not an implemented UI.
+- [ ] Create separate screen-by-screen high-fidelity mockups and original painterly fantasy assets / illustrated environments; keep cartoon influence elegant and avoid anime/manga conventions.
 - [x] Define and document the approved art direction in `VISUAL_ART_DIRECTION.md`.
 - [x] Begin UI polish with layered fantasy card surfaces and ornamental section headers.
 - [ ] Original visual assets, illustrations, animation, and accessibility pass.
