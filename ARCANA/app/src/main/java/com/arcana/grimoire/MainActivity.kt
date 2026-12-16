@@ -124,7 +124,7 @@ private fun Arcana(context: Context) {
                             onValueChange = { stepsDraft = it.filter(Char::isDigit).take(7) },
                             singleLine = true,
                             label = { Text(tr("Количество шагов", "Step count")) }
-                        }
+                        )
                     }
                 },
                 confirmButton = {
