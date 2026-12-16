@@ -42,7 +42,7 @@ private val TextMain = Color(0xFFF2EDE3)
 private val TextMuted = Color(0xFFAAA2B8)
 
 data class Entry(val id: Long, val title: String, val done: Boolean = false, val kind: String = "task", val category: String = "Personal", val priority: String = "Normal", val dueDate: String = "", val recurrence: String = "None")
-data class Goal(val id: Long, val title: String, val target: Int, val current: Int = 0, val unit: String = "times")
+data class Goal(val id: Long, val title: String, val target: Int, val current: Int = 0, val unit: String = "times", val rewardClaimed: Boolean = false)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContent { Arcana(this) } }
 }
@@ -148,7 +148,7 @@ private fun Arcana(context: Context) {
                     TextButton(onClick = { ru = !ru; p.edit().putBoolean("ru", ru).apply() }) { Text(if (ru) "RU / EN" else "EN / RU", color = Gold) }
                 }
                 when (tab) {
-                    0 -> Today(tr, hero, level, xp, entries, goals, onGoalsChange = { goals = it; p.edit().putString("goals", writeGoals(it)).apply() }, focusRemaining, focusStart > 0L, manualSteps, onManualSteps = { stepsDialog = true; stepsDraft = manualSteps.toString() },
+                    0 -> Today(tr, hero, level, xp, entries, goals, onGoalsChange = { goals = it; p.edit().putString("goals", writeGoals(it)).apply() }, onGoalReward = { award(it); playRewardSound() }, focusRemaining, focusStart > 0L, manualSteps, onManualSteps = { stepsDialog = true; stepsDraft = manualSteps.toString() },
                         onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) },
                         onAdd = { editingEntry = null; addKind = "task"; draft = ""; draftCategory = "Personal"; draftPriority = "Normal"; draftDueDate = ""; draftRecurrence = "None"; dialog = true }, onEdit = { editEntry(it) },
                         onFocus = { playUiSound(); if (focusStart == 0L) { focusStart = System.currentTimeMillis(); p.edit().putLong("focusStart", focusStart).apply() } else { focusStart = 0L; p.edit().putLong("focusStart", 0L).apply() } })
@@ -260,7 +260,7 @@ private fun Arcana(context: Context) {
     }
 }
 
-@Composable private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, goals: List<Goal>, onGoalsChange: (List<Goal>)->Unit, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit, onFocus: ()->Unit) {
+@Composable private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, goals: List<Goal>, onGoalsChange: (List<Goal>)->Unit, onGoalReward: (Int)->Unit, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onEdit: (Entry)->Unit, onFocus: ()->Unit) {
     val tasks = entries.filter { it.kind != "quest" }.sortedWith(compareBy<Entry> { if (it.dueDate.isBlank()) "9999-12-31" else it.dueDate }.thenBy { when (it.priority) { "High" -> 0; "Normal" -> 1; else -> 2 } })
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"), color = TextMuted, letterSpacing = 2.sp, fontSize = 10.sp) }
@@ -279,7 +279,7 @@ private fun Arcana(context: Context) {
             Stat(Modifier.weight(1f), tasks.count { !it.done }.toString(), tr("АКТИВНО","ACTIVE"))
             Stat(Modifier.weight(1f), entries.count { it.kind == "quest" }.toString(), tr("КВЕСТЫ","QUESTS"))
         } }
-        item { GoalSection(tr, goals, onGoalsChange) }
+        item { GoalSection(tr, goals, onGoalsChange, onGoalReward) }
         item { CardBox {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
@@ -300,6 +300,7 @@ private fun Arcana(context: Context) {
             Text(tr("Сессия фокуса приносит 25 XP.","Complete a focus session to earn 25 XP."), color = TextMuted, fontSize = 11.sp)
         } }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(tr("ПЛАН НА СЕГОДНЯ","TODAY'S PLAN"), color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Добавить","Add"), color = Gold) } } }
+        item { Text(tr("Здесь собраны задачи и привычки. Срок и приоритет влияют на порядок; отметь запись галочкой, когда выполнишь.","Your tasks and habits appear here. Due dates and priority affect the order; tick an item when it is complete."), color = TextMuted, fontSize = 11.sp) }
         if (tasks.isEmpty()) item { Empty(tr("Добавь первую задачу или привычку.","Add your first task or habit.")) }
         items(tasks, key = { it.id }) { e -> EntryRow(e, tr, { onToggle(e) }, { onRemove(e) }, { onEdit(e) }) }
     }
@@ -307,7 +308,7 @@ private fun Arcana(context: Context) {
 
 
 @Composable
-private fun GoalSection(tr: (String,String)->String, goals: List<Goal>, onChange: (List<Goal>)->Unit) {
+private fun GoalSection(tr: (String,String)->String, goals: List<Goal>, onChange: (List<Goal>)->Unit, onReward: (Int)->Unit) {
     var showDialog by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var target by remember { mutableStateOf("10") }
@@ -327,12 +328,12 @@ private fun GoalSection(tr: (String,String)->String, goals: List<Goal>, onChange
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { onChange(goals.map { if (it.id == goal.id) it.copy(current = (it.current - 1).coerceAtLeast(0)) else it }) }, enabled = goal.current > 0) { Icon(Icons.Rounded.Remove, tr("Уменьшить","Decrease"), tint = Violet) }
-                        IconButton(onClick = { onChange(goals.map { if (it.id == goal.id) it.copy(current = (it.current + 1).coerceAtMost(it.target)) else it }) }, enabled = goal.current < goal.target) { Icon(Icons.Rounded.Add, tr("Увеличить","Increase"), tint = Gold) }
+                        IconButton(onClick = { val next = (goal.current + 1).coerceAtMost(goal.target); val completedNow = next >= goal.target && !goal.rewardClaimed; onChange(goals.map { if (it.id == goal.id) it.copy(current = next, rewardClaimed = it.rewardClaimed || completedNow) else it }); if (completedNow) onReward(50) }, enabled = goal.current < goal.target) { Icon(Icons.Rounded.Add, tr("Увеличить","Increase"), tint = Gold) }
                         IconButton(onClick = { onChange(goals.filterNot { it.id == goal.id }) }) { Icon(Icons.Rounded.DeleteOutline, tr("Удалить","Delete"), tint = TextMuted) }
                     }
                 }
                 LinearProgressIndicator(progress = { (goal.current.toFloat() / goal.target.coerceAtLeast(1)).coerceIn(0f,1f) }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Gold, trackColor = Panel)
-                if (goal.current >= goal.target) Text(tr("Цель достигнута!","Goal achieved!"), color = Gold, fontSize = 10.sp)
+                if (goal.current >= goal.target) Text(if (goal.rewardClaimed) tr("Цель достигнута • награда получена: +50 XP","Goal achieved • reward claimed: +50 XP") else tr("Цель достигнута!","Goal achieved!"), color = Gold, fontSize = 10.sp)
             }
         }
     }
@@ -706,7 +707,7 @@ private fun restorePreferences(p: android.content.SharedPreferences, raw: String
     }
     editor.apply()
 }
-private fun readGoals(p: android.content.SharedPreferences): List<Goal> = try { val a = JSONArray(p.getString("goals", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Goal(o.getLong("id"), o.getString("title"), o.optInt("target", 1).coerceAtLeast(1), o.optInt("current", 0).coerceAtLeast(0), o.optString("unit", "times")) } } catch (_: Exception) { emptyList() }
-private fun writeGoals(goals: List<Goal>): String { val a = JSONArray(); goals.forEach { a.put(JSONObject().put("id",it.id).put("title",it.title).put("target",it.target).put("current",it.current).put("unit",it.unit)) }; return a.toString() }
+private fun readGoals(p: android.content.SharedPreferences): List<Goal> = try { val a = JSONArray(p.getString("goals", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Goal(o.getLong("id"), o.getString("title"), o.optInt("target", 1).coerceAtLeast(1), o.optInt("current", 0).coerceAtLeast(0), o.optString("unit", "times"), o.optBoolean("rewardClaimed", false)) } } catch (_: Exception) { emptyList() }
+private fun writeGoals(goals: List<Goal>): String { val a = JSONArray(); goals.forEach { a.put(JSONObject().put("id",it.id).put("title",it.title).put("target",it.target).put("current",it.current).put("unit",it.unit).put("rewardClaimed",it.rewardClaimed)) }; return a.toString() }
 private fun readEntries(p: android.content.SharedPreferences): List<Entry> = try { val a = JSONArray(p.getString("entries", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Entry(o.getLong("id"), o.getString("title"), o.optBoolean("done"), o.optString("kind","task"), o.optString("category","Personal"), o.optString("priority","Normal"), o.optString("dueDate",""), o.optString("recurrence","None")) } } catch (_: Exception) { emptyList() }
 private fun writeEntries(entries: List<Entry>): String { val a = JSONArray(); entries.forEach { a.put(JSONObject().put("id",it.id).put("title",it.title).put("done",it.done).put("kind",it.kind).put("category",it.category).put("priority",it.priority).put("dueDate",it.dueDate).put("recurrence",it.recurrence)) }; return a.toString() }
