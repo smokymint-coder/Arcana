@@ -228,3 +228,9 @@ A dedicated companion-family reference has been generated with a snowy owl, russ
 
 ### Canonical Sanctum concept reference — generated
 A dedicated tower-and-rooms reference has been generated: welcoming multi-storey mage tower with warm lit windows, stone and timber architecture, observatory details, and five coherent interior spaces (Study, Workshop, Greenhouse, Trophy Gallery, Familiar Nook). Use this as a visual consistency guide; each room still needs its own clean, text-free master illustration and production crop.
+
+
+### Latest visual reference batch
+- Dedicated hero portrait generated as the canonical identity reference.
+- Additional concept boards generated to refine hero customization, familiar silhouettes, tower exterior/interiors, regional environment thumbnails, and the reusable icon / UI family.
+- These concept boards are reference sheets only; they contain multiple assets in one image and are not production-ready sprite exports.
