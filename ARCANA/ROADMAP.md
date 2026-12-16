@@ -117,3 +117,12 @@ Habit completions are recorded as date-keyed history in local preferences, indep
 - [ ] Create separate high-fidelity mockup images for each of the four remaining screens and refine Today at production dimensions.
 - [ ] Produce the original reusable illustration and UI asset library.
 - [ ] Complete small-screen RU/EN visual QA and accessibility review.
+
+
+### Concept-art batch status
+- [x] Generate a wide world-atlas terrain reference.
+- [x] Generate a five-screen visual / asset-family showcase reference.
+- [x] Record concept-art scope and production caveats in `DESIGN_ASSET_PLAN.md`.
+- [ ] Create separate canonical hero, familiar, and tower-room illustrations at production aspect ratios.
+- [ ] Redraw/export individual icons and map markers as clean reusable assets.
+- [ ] Validate final assets at target Android densities and integrate only after design QA.
