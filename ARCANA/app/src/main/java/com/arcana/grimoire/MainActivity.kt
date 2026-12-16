@@ -70,6 +70,7 @@ private fun Arcana(context: Context) {
     val level = xp / 100 + 1
     fun persist(list: List<Entry>) { p.edit().putString("entries", writeEntries(list)).apply() }
     fun award(amount: Int) { xp = (xp + amount).coerceAtLeast(0); p.edit().putInt("xp", xp).apply() }
+    fun removeEntry(e: Entry) { entries = entries.filterNot { it.id == e.id }; persist(entries); playUiSound() }
     fun toggleEntry(e: Entry) {
         val completing = !e.done
         entries = entries.map { if (it.id == e.id) it.copy(done = completing) else it }
@@ -118,11 +119,11 @@ private fun Arcana(context: Context) {
                 }
                 when (tab) {
                     0 -> Today(tr, hero, level, xp, entries, focusRemaining, focusStart > 0L, manualSteps, onManualSteps = { stepsDialog = true; stepsDraft = manualSteps.toString() },
-                        onToggle = { e -> toggleEntry(e) },
+                        onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) },
                         onAdd = { addKind = "task"; draft = ""; dialog = true },
                         onFocus = { playUiSound(); if (focusStart == 0L) { focusStart = System.currentTimeMillis(); p.edit().putLong("focusStart", focusStart).apply() } else { focusStart = 0L; p.edit().putLong("focusStart", 0L).apply() } })
-                    1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, onToggle = { e -> toggleEntry(e) }, onAdd = { addKind = "habit"; draft = ""; dialog = true })
-                    2 -> World(tr, entries.filter { it.kind == "quest" }, { addKind = "quest"; draft = ""; dialog = true }, onComplete = { e -> toggleEntry(e) }, steps = manualSteps, worldMeters = worldMeters)
+                    1 -> Journal(tr, notes, { notes = it; p.edit().putString("notes", it).apply() }, entries.filter { it.kind == "habit" }, onToggle = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) }, onAdd = { addKind = "habit"; draft = ""; dialog = true })
+                    2 -> World(tr, entries.filter { it.kind == "quest" }, { addKind = "quest"; draft = ""; dialog = true }, onComplete = { e -> toggleEntry(e) }, onRemove = { e -> removeEntry(e) }, steps = manualSteps, worldMeters = worldMeters)
                     3 -> Character(tr, hero, { hero = it; p.edit().putString("hero", it).apply() }, level, xp, mana)
                     else -> Sanctum(tr, mana, { mana = (mana + 10).coerceAtMost(100); p.edit().putInt("mana", mana).apply() }, soundEffectsOn, { soundEffectsOn = it; p.edit().putBoolean("soundEffectsOn", it).apply(); if (it) sound.startTone(ToneGenerator.TONE_PROP_ACK, 90) }, tr("Мастерская","Workshop"))
                 }
@@ -179,7 +180,7 @@ private fun Arcana(context: Context) {
     }
 }
 
-@Composable private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onAdd: ()->Unit, onFocus: ()->Unit) {
+@Composable private fun Today(tr: (String,String)->String, hero: String, level: Int, xp: Int, entries: List<Entry>, remaining: Int, running: Boolean, steps: Int, onManualSteps: ()->Unit, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit, onFocus: ()->Unit) {
     val tasks = entries.filter { it.kind != "quest" }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text(tr("ТВОЯ ИСТОРИЯ ПРОДОЛЖАЕТСЯ","YOUR STORY CONTINUES"), color = TextMuted, letterSpacing = 2.sp, fontSize = 10.sp) }
@@ -219,21 +220,21 @@ private fun Arcana(context: Context) {
         } }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(tr("ПЛАН НА СЕГОДНЯ","TODAY'S PLAN"), color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Добавить","Add"), color = Gold) } } }
         if (tasks.isEmpty()) item { Empty(tr("Добавь первую задачу или привычку.","Add your first task or habit.")) }
-        items(tasks, key = { it.id }) { e -> EntryRow(e, tr, { onToggle(e) }) }
+        items(tasks, key = { it.id }) { e -> EntryRow(e, tr, { onToggle(e) }, { onRemove(e) }) }
     }
 }
 
-@Composable private fun Journal(tr: (String,String)->String, notes: String, onNotes: (String)->Unit, habits: List<Entry>, onToggle: (Entry)->Unit, onAdd: ()->Unit) {
+@Composable private fun Journal(tr: (String,String)->String, notes: String, onNotes: (String)->Unit, habits: List<Entry>, onToggle: (Entry)->Unit, onRemove: (Entry)->Unit, onAdd: ()->Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Title(tr("ГРИМУАР","JOURNAL"), tr("Записи и привычки","Notes & habits")) }
         item { CardBox { Text(tr("ЛИЧНЫЕ ЗАПИСИ","PERSONAL NOTES"), color = Gold, fontSize = 10.sp, letterSpacing = 2.sp); OutlinedTextField(value = notes, onValueChange = onNotes, modifier = Modifier.fillMaxWidth().heightIn(min = 130.dp), placeholder = { Text(tr("Запиши мысли, идеи и открытия...","Capture thoughts, ideas and discoveries...")) }) } }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text(tr("ПРИВЫЧКИ","HABITS"), color = TextMain, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Новая","New"), color = Gold) } } }
         if (habits.isEmpty()) item { Empty(tr("Создай привычку, чтобы отслеживать регулярность.","Create a habit to track consistency.")) }
-        items(habits, key = { it.id }) { e -> EntryRow(e, tr) { onToggle(e) } }
+        items(habits, key = { it.id }) { e -> EntryRow(e, tr, { onToggle(e) }, { onRemove(e) }) }
     }
 }
 
-@Composable private fun World(tr: (String,String)->String, quests: List<Entry>, onAdd: ()->Unit, onComplete: (Entry)->Unit, steps: Int, worldMeters: Long) {
+@Composable private fun World(tr: (String,String)->String, quests: List<Entry>, onAdd: ()->Unit, onComplete: (Entry)->Unit, onRemove: (Entry)->Unit, steps: Int, worldMeters: Long) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         item { Title(tr("АТЛАС МИРОВ","WORLD ATLAS"), tr("Путь начинается здесь","Your journey begins here")) }
         item { CardBox {
@@ -250,7 +251,7 @@ private fun Arcana(context: Context) {
         } }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(tr("ТВОИ ЭКСПЕДИЦИИ","YOUR EXPEDITIONS"), color = TextMain, fontWeight = FontWeight.Bold); TextButton(onClick = onAdd) { Text("+ " + tr("Квест","Quest"), color = Gold) } } }
         if (quests.isEmpty()) item { Empty(tr("Пока нет экспедиций. Создай свой первый квест.","No expeditions yet. Create your first quest.")) }
-        items(quests, key = { it.id }) { e -> EntryRow(e, tr) { onComplete(e) } }
+        items(quests, key = { it.id }) { e -> EntryRow(e, tr, { onComplete(e) }, { onRemove(e) }) }
         item { Text(tr("Другие кампании: Город, забывший время • Завет Дикого корня • Академия пепла • Море звёзд","Other campaigns: The City That Forgot Time • Wildroot Covenant • Academy of Ashes • Sea of Stars"), color = TextMuted, fontSize = 11.sp) }
     }
 }
@@ -306,6 +307,6 @@ private fun Arcana(context: Context) {
 @Composable private fun Stat(modifier: Modifier, value: String, label: String) { Column(modifier.background(Panel, RoundedCornerShape(15.dp)).padding(12.dp)) { Text(value, color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(label, color = TextMuted, fontSize = 8.sp, letterSpacing = 1.sp) } }
 @Composable private fun Title(kicker: String, heading: String) { Column(verticalArrangement = Arrangement.spacedBy(5.dp)) { Text(kicker, color = TextMuted, fontSize = 10.sp, letterSpacing = 2.sp); Text(heading, color = TextMain, fontSize = 25.sp, fontWeight = FontWeight.Bold) } }
 @Composable private fun Empty(message: String) { Box(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(15.dp)).padding(20.dp), contentAlignment = Alignment.Center) { Text(message, color = TextMuted, fontSize = 12.sp) } }
-@Composable private fun EntryRow(e: Entry, tr: (String,String)->String, onClick: ()->Unit) { Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).clickable { onClick() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) { Icon(if (e.kind == "habit") Icons.Rounded.Repeat else if (e.kind == "quest") Icons.Rounded.Explore else Icons.Rounded.CheckCircle, null, tint = Gold); Spacer(Modifier.width(10.dp)); Text(e.title, color = if (e.done) TextMuted else TextMain, modifier = Modifier.weight(1f)); Text(if (e.done) "✓" else if (e.kind == "quest") "+20 XP" else "+10 XP", color = Gold, fontSize = 11.sp) } }
+@Composable private fun EntryRow(e: Entry, tr: (String,String)->String, onClick: ()->Unit, onRemove: ()->Unit) { Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).clickable { onClick() }.padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) { Icon(if (e.kind == "habit") Icons.Rounded.Repeat else if (e.kind == "quest") Icons.Rounded.Explore else Icons.Rounded.CheckCircle, null, tint = Gold); Spacer(Modifier.width(10.dp)); Text(e.title, color = if (e.done) TextMuted else TextMain, modifier = Modifier.weight(1f)); Text(if (e.done) "✓" else if (e.kind == "quest") "+20 XP" else "+10 XP", color = Gold, fontSize = 11.sp); IconButton(onClick = onRemove) { Icon(Icons.Rounded.DeleteOutline, tr("Удалить","Delete"), tint = TextMuted) } } }
 private fun readEntries(p: android.content.SharedPreferences): List<Entry> = try { val a = JSONArray(p.getString("entries", "[]")); (0 until a.length()).map { val o = a.getJSONObject(it); Entry(o.getLong("id"), o.getString("title"), o.optBoolean("done"), o.optString("kind","task")) } } catch (_: Exception) { emptyList() }
 private fun writeEntries(entries: List<Entry>): String { val a = JSONArray(); entries.forEach { a.put(JSONObject().put("id",it.id).put("title",it.title).put("done",it.done).put("kind",it.kind)) }; return a.toString() }
